@@ -10,5 +10,10 @@ rl.question('Nhập mật khẩu admin: ', async (plain) => {
     console.error('Mật khẩu nên dài ít nhất 10 ký tự.')
     process.exit(1)
   }
-  console.log(await hashPassword(plain))
+  const hash = await hashPassword(plain)
+  // Next expands bare `$` in .env files, so the line for .env.local must escape it.
+  console.log('\nDán dòng này vào .env.local (và .env.production trên VPS):')
+  console.log(`ADMIN_PASSWORD_HASH=${hash.replace(/\$/g, '\\$')}`)
+  console.log('\nTrên Vercel (Settings → Environment Variables) dán giá trị gốc:')
+  console.log(hash)
 })

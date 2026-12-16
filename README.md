@@ -1,36 +1,96 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Web giới thiệu sản phẩm da (catalog + blog)
 
-## Getting Started
+Website giới thiệu thắt lưng và ví da kèm blog. Nút mua dẫn sang Shopee/TikTok Shop, web không có giỏ hàng.
+Có trang `/admin` tự viết cho **một** tài khoản quản trị: sản phẩm, ảnh, danh mục, banner, blog, thông tin shop, trang giới thiệu.
 
-First, run the development server:
+- Next.js (App Router), TypeScript, Tailwind CSS
+- Dữ liệu và ảnh: Sanity Content Lake (dataset private, token chỉ nằm ở server)
+- Ảnh hiển thị qua CDN của Sanity (`cdn.sanity.io`): tự cắt theo điểm trọng tâm và tự đổi cỡ. Không dùng bộ tối ưu ảnh của Vercel.
+
+## 1. Chạy thử ngay, không cần tài khoản nào
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev:demo
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Lệnh này chạy một Sanity giả trên cổng 3999 (dữ liệu mẫu nằm trong RAM, tắt là mất) và web ở http://localhost:3000.
+Đăng nhập admin tại http://localhost:3000/admin bằng `admin@example.com` / `demo-admin-123`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 2. Nối Sanity thật
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Tạo tài khoản và project tại https://www.sanity.io/manage. Dataset `production`, chọn **Private**.
+2. Vào project → **API → Tokens**, tạo 2 token:
+   - `SANITY_READ_TOKEN`: quyền **Viewer** (web đọc dữ liệu)
+   - `SANITY_WRITE_TOKEN`: quyền **Editor** (admin ghi dữ liệu)
+3. Sao chép `.env.example` thành `.env.local`, rồi điền Project ID và 2 token. **Không gửi token qua chat/email, không commit `.env.local`.**
+4. Tạo mật khẩu admin:
+   ```bash
+   npm run hash-password
+   ```
+   Lệnh in ra dòng `ADMIN_PASSWORD_HASH=\$2b\$12\$...`. Dán nguyên dòng đó vào `.env.local`.
+   Dấu `\` trước `$` là bắt buộc: Next.js hiểu `$` trong file `.env` là tên biến và làm hỏng hash.
+5. Tạo `SESSION_SECRET` (chuỗi ngẫu nhiên ≥ 32 ký tự):
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
+6. (Tùy chọn) nạp dữ liệu mẫu vào Sanity thật: `npm run seed`
+7. Chạy: `npm run dev`
 
-## Learn More
+## 3. Lệnh hay dùng
 
-To learn more about Next.js, take a look at the following resources:
+| Lệnh | Việc |
+|------|------|
+| `npm run dev:demo` | Chạy với dữ liệu giả, không cần Sanity |
+| `npm run dev` | Chạy với Sanity thật (cần `.env.local`) |
+| `npm test` | Chạy test (Vitest) |
+| `npm run lint` | Kiểm tra code |
+| `npm run build` | Build production (cần Sanity truy cập được, vì trang được dựng sẵn lúc build) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 4. Demo trên Vercel (gói Hobby, miễn phí)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Đẩy code lên GitHub, rồi vào https://vercel.com → **Add New → Project** → chọn repo.
+2. **Settings → Environment Variables**: thêm đủ các biến trong `.env.example`.
+   - `ADMIN_PASSWORD_HASH`: trên Vercel dán **giá trị gốc** (dòng thứ hai mà `npm run hash-password` in ra, không có dấu `\`). Dán bản có `\` cũng được, code tự bỏ dấu `\`.
+   - `NEXT_PUBLIC_SITE_URL`: địa chỉ web thật, ví dụ `https://tenmien.vn`.
+3. Deploy. Muốn gắn tên miền riêng thì vào **Settings → Domains**.
 
-## Deploy on Vercel
+> Gói Hobby chỉ dành cho mục đích cá nhân, phi thương mại. Dùng để **demo cho khách** thì được. Khi web chạy chính thức cho shop, chuyển sang Vercel Pro hoặc VPS (mục 5).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 5. Chạy trên VPS (Docker + Caddy + Cloudflare)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Trên VPS (Ubuntu, đã cài Docker), đặt file `.env.production` cạnh mã nguồn. Nội dung giống `.env.local`, đổi `NEXT_PUBLIC_SITE_URL` thành tên miền thật.
+
+```bash
+# Build: file env được đưa vào dưới dạng secret, không nằm lại trong image
+DOCKER_BUILDKIT=1 docker build --secret id=env,src=.env.production -t catalog .
+docker run -d --name catalog --restart unless-stopped --env-file .env.production -p 127.0.0.1:3000:3000 catalog
+```
+
+Caddy làm HTTPS và chuyển tiếp vào cổng 3000 (`/etc/caddy/Caddyfile`):
+
+```
+tenmien.vn, www.tenmien.vn {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:3000
+}
+```
+
+Cloudflare: trỏ bản ghi A về IP của VPS, bật proxy (đám mây cam), SSL/TLS chọn **Full (strict)**.
+
+**Backup:** dữ liệu và ảnh nằm trên Sanity, VPS không giữ dữ liệu. Nên sao lưu định kỳ:
+
+```bash
+npx sanity dataset export production backup-$(date +%F).tar.gz --project <PROJECT_ID>
+```
+
+Cập nhật phiên bản mới: `git pull`, build lại image, rồi `docker rm -f catalog` và chạy lại lệnh `docker run`.
+
+## 6. Bảo mật đã có
+
+- Token Sanity chỉ nằm trong module `server-only`. Sau khi build, có thể kiểm tra bằng `grep -r "SANITY_WRITE_TOKEN" .next/static` (không được ra kết quả).
+- Mật khẩu admin lưu dạng bcrypt hash. Sai 5 lần trong 15 phút thì khóa đăng nhập theo IP. Phiên đăng nhập là cookie httpOnly, hết hạn sau 7 ngày.
+- Ảnh upload được xóa EXIF/GPS và xoay đúng chiều trên server trước khi gửi lên Sanity.
+- Mọi thao tác ghi đều kiểm tra phiên đăng nhập và kiểm tra dữ liệu (zod) trên server.
+
+Danh sách kiểm tra thủ công trước khi giao: [docs/checklist-thu-cong.md](docs/checklist-thu-cong.md).

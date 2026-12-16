@@ -9,7 +9,11 @@ const schema = z.object({
   NEXT_PUBLIC_SANITY_PROJECT_ID: z.string().min(1),
   NEXT_PUBLIC_SANITY_DATASET: z.string().min(1),
   ADMIN_EMAIL: z.email(),
-  ADMIN_PASSWORD_HASH: z.string().min(20),
+  // .env files need `\$` (Next expands bare `$`); docker --env-file keeps the backslash, so strip it here.
+  ADMIN_PASSWORD_HASH: z
+    .string()
+    .transform((v) => v.replace(/\\\$/g, '$'))
+    .pipe(z.string().regex(/^\$2[aby]\$\d{2}\$.{53}$/, 'không phải bcrypt hash; trong .env phải viết \\$ thay cho $ (xem README)')),
   SESSION_SECRET: z.string().min(32, 'SESSION_SECRET phải dài ít nhất 32 ký tự'),
   NEXT_PUBLIC_SITE_URL: z.url(),
   NEXT_PUBLIC_GA_ID: z.string().min(1).optional(),

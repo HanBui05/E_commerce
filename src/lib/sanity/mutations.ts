@@ -171,3 +171,39 @@ export async function saveAbout(input: AboutInput, deps?: Deps): Promise<void> {
     ...(input.image ? { image: toSanityImage(input.image) } : {}),
   })
 }
+
+// ---- blog posts ---------------------------------------------------------------
+
+export async function savePost(input: PostInput, opts: { id?: string; rev?: string }, deps?: Deps): Promise<SaveResult> {
+  const client = db(deps)
+  if (input.visible && !input.coverImage) throw new ValidationError('Cần ảnh bìa để đăng bài')
+  const { slug, oldSlug } = await resolveSlug(client, 'post', input.slug, input.title, opts.id)
+  const doc = {
+    title: input.title,
+    slug: { _type: 'slug', current: slug },
+    excerpt: input.excerpt,
+    content: input.content,
+    relatedProducts: input.relatedProductIds.map((id) => ({ ...ref(id), _key: newKey() })),
+    publishedAt: input.publishedAt,
+    visible: input.visible,
+    seoTitle: input.seoTitle,
+    seoDescription: input.seoDescription,
+    ...(input.coverImage ? { coverImage: toSanityImage(input.coverImage) } : {}),
+  }
+  const { id, rev } = await writeDoc(client, 'post', doc, input.coverImage ? [] : ['coverImage'], opts)
+  return { id, rev, slug, oldSlug }
+}
+
+export async function setPostVisible(id: string, visible: boolean, deps?: Deps): Promise<{ slug: string }> {
+  const client = db(deps)
+  if (visible) {
+    const hasCover = await client.fetch<boolean>('defined(*[_id == $id][0].coverImage.asset)', { id })
+    if (!hasCover) throw new ValidationError('Cần ảnh bìa để đăng bài')
+  }
+  const doc = await client.patch(id).set({ visible }).commit<{ slug?: { current?: string } }>()
+  return { slug: doc.slug?.current ?? '' }
+}
+
+export async function deletePost(id: string, deps?: Deps): Promise<void> {
+  await db(deps).delete(id)
+}

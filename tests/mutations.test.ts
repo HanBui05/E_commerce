@@ -118,3 +118,34 @@ describe('danh mục, banner, thông tin', async () => {
     expect(r.slug).toBe('vi-da-2')
   })
 })
+
+describe('bài blog', async () => {
+  const m = await import('@/lib/sanity/mutations')
+  const { ConflictError } = await import('@/lib/errors')
+  const post = {
+    title: 'Cách chọn thắt lưng', slug: '', excerpt: '', content: [], relatedProductIds: ['p1'],
+    publishedAt: '2026-12-16T00:00:00.000Z', visible: false, seoTitle: '', seoDescription: '',
+  }
+  it('lưu từ bản cũ (409) báo xung đột', async () => {
+    const err = Object.assign(new Error('rev'), { statusCode: 409 })
+    const { client } = fakeClient({ fetch: () => ({ taken: [], oldSlug: 'a' }), commitError: err })
+    await expect(m.savePost(post, { id: 'post-1', rev: 'old' }, { client })).rejects.toBeInstanceOf(ConflictError)
+  })
+  it('slug trùng thì thêm -2, sản phẩm liên quan lưu dạng tham chiếu', async () => {
+    const { client, calls } = fakeClient({ fetch: () => ({ taken: ['cach-chon-that-lung'], oldSlug: null }) })
+    const r = await m.savePost(post, {}, { client })
+    expect(r.slug).toBe('cach-chon-that-lung-2')
+    const doc = calls.find((c) => c.op === 'create')!.args as any
+    expect(doc.relatedProducts).toEqual([expect.objectContaining({ _type: 'reference', _ref: 'p1' })])
+  })
+  it('không đăng bài chưa có ảnh bìa', async () => {
+    const { client, calls } = fakeClient({ fetch: () => false })
+    await expect(m.setPostVisible('post-1', true, { client })).rejects.toThrow('Cần ảnh bìa để đăng bài')
+    expect(calls).toEqual([])
+  })
+  it('ẩn bài thì không cần ảnh bìa', async () => {
+    const { client, calls } = fakeClient({ fetch: () => false })
+    expect(await m.setPostVisible('post-1', false, { client })).toEqual({ slug: 'slug-post-1' })
+    expect(calls).toContainEqual({ op: 'set', id: 'post-1', args: { visible: false } })
+  })
+})

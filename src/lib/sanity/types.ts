@@ -12,6 +12,7 @@ export type ProductCard = {
   price: number
   compareAtPrice?: number | null
   image?: SanityImage
+  image2?: SanityImage
   colors?: Color[]
   featured?: boolean
   isNew?: boolean

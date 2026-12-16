@@ -8,7 +8,7 @@ import type { AboutPage, Banner, Category, Post, PostCard, Product, ProductCard,
 
 const CARD = `{
   _id, name, "slug": slug.current, sku, price, compareAtPrice,
-  "image": images[0], colors, featured, isNew,
+  "image": images[0], "image2": images[1], colors, featured, isNew,
   "categorySlug": category->slug.current
 }`
 

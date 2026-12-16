@@ -4,6 +4,8 @@ import { getEnv } from '@/lib/env'
 
 const API_VERSION = '2025-02-19'
 
+const hostOverride = (apiHost?: string) => (apiHost ? { apiHost, useProjectHostname: false } : {})
+
 let read: SanityClient | undefined
 let write: SanityClient | undefined
 
@@ -16,6 +18,7 @@ export function readClient(): SanityClient {
     token: env.SANITY_READ_TOKEN,
     useCdn: false,
     perspective: 'published',
+    ...hostOverride(env.SANITY_API_HOST),
   }))
 }
 
@@ -27,5 +30,6 @@ export function writeClient(): SanityClient {
     apiVersion: API_VERSION,
     token: env.SANITY_WRITE_TOKEN,
     useCdn: false,
+    ...hostOverride(env.SANITY_API_HOST),
   }))
 }

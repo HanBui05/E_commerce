@@ -12,6 +12,7 @@ function builder() {
   return createImageUrlBuilder({
     projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID!,
     dataset: process.env.NEXT_PUBLIC_SANITY_DATASET!,
+    baseUrl: process.env.NEXT_PUBLIC_SANITY_CDN_URL || undefined,
   })
 }
 

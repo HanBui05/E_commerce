@@ -28,6 +28,7 @@ body {
   }
 }
 
+@layer components {
 /* Saddle-stitch divider: evenly spaced dashes in brass, like hand-sewn thread. */
 .stitch {
   height: 2px;
@@ -40,7 +41,6 @@ body {
 
 /* Hang tag: clipped top-right corner with a punched hole. */
 .hang-tag {
-  position: relative;
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
   padding-right: 1.5rem;
 }
@@ -85,3 +85,4 @@ body {
 .btn-ghost:hover { background: var(--color-ink); color: var(--color-stone); }
 .btn-dark { background: var(--color-ink); color: var(--color-stone); }
 .btn-dark:hover { background: #2b2e33; }
+}

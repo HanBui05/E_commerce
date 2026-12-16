@@ -13,6 +13,8 @@ const schema = z.object({
   SESSION_SECRET: z.string().min(32, 'SESSION_SECRET phải dài ít nhất 32 ký tự'),
   NEXT_PUBLIC_SITE_URL: z.url(),
   NEXT_PUBLIC_GA_ID: z.string().min(1).optional(),
+  // Only for npm run dev:demo (local mock); never set in production.
+  SANITY_API_HOST: z.url().optional(),
 })
 
 export type Env = z.infer<typeof schema>

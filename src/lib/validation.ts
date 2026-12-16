@@ -72,9 +72,13 @@ export const categoryInput = z.object({
 })
 export type CategoryInput = z.infer<typeof categoryInput>
 
+/** An image field whose absence reports `message` instead of zod's generic type error. */
+const requiredImage = (message: string) =>
+  imageInput.optional().refine((v) => v !== undefined, message).transform((v) => v!)
+
 export const bannerInput = z.object({
-  imageDesktop: imageInput,
-  imageMobile: imageInput,
+  imageDesktop: requiredImage('Cần ảnh cho máy tính'),
+  imageMobile: requiredImage('Cần ảnh cho điện thoại'),
   alt: required('Mô tả banner', 200),
   link: safeLink,
   visible: z.boolean(),

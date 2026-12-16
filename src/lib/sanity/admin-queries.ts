@@ -29,14 +29,14 @@ export function getAdminProduct(id: string) {
 }
 
 export function getAdminCategories() {
-  return readClient().fetch<{ _id: string; name: string; slug: string; description?: string; image?: SanityImage; visible: boolean; productCount: number }[]>(
-    `*[_type == "category"] | order(sortOrder asc, name asc){ _id, name, "slug": slug.current, description, image, "visible": coalesce(visible, true), "productCount": count(*[_type == "product" && references(^._id)]) }`,
+  return readClient().fetch<{ _id: string; _rev: string; name: string; slug: string; description?: string; image?: SanityImage; visible: boolean; productCount: number }[]>(
+    `*[_type == "category"] | order(sortOrder asc, name asc){ _id, _rev, name, "slug": slug.current, description, image, "visible": coalesce(visible, true), "productCount": count(*[_type == "product" && references(^._id)]) }`,
   )
 }
 
 export function getAdminBanners() {
-  return readClient().fetch<{ _id: string; imageDesktop?: SanityImage; imageMobile?: SanityImage; alt: string; link?: string; visible: boolean }[]>(
-    `*[_type == "banner"] | order(sortOrder asc){ _id, imageDesktop, imageMobile, alt, link, "visible": coalesce(visible, true) }`,
+  return readClient().fetch<{ _id: string; _rev: string; imageDesktop?: SanityImage; imageMobile?: SanityImage; alt: string; link?: string; visible: boolean }[]>(
+    `*[_type == "banner"] | order(sortOrder asc){ _id, _rev, imageDesktop, imageMobile, alt, link, "visible": coalesce(visible, true) }`,
   )
 }
 

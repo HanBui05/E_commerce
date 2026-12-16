@@ -2,7 +2,7 @@ import 'server-only'
 import type { SanityClient } from '@sanity/client'
 import { ConflictError, ValidationError } from '@/lib/errors'
 import { slugify, uniqueSlug } from '@/lib/format'
-import type { ImageInput, ProductInput } from '@/lib/validation'
+import type { AboutInput, BannerInput, CategoryInput, ImageInput, PostInput, ProductInput, SettingsInput } from '@/lib/validation'
 import { writeClient } from './client'
 
 export type Deps = { client?: SanityClient }
@@ -104,4 +104,70 @@ export async function saveProduct(input: ProductInput, opts: { id?: string; rev?
   }
   const { id, rev } = await writeDoc(client, 'product', doc, input.compareAtPrice == null ? ['compareAtPrice'] : [], opts)
   return { id, rev, slug, oldSlug }
+}
+
+// ---- categories, banners, singletons ----------------------------------------
+
+export async function saveCategory(input: CategoryInput, opts: { id?: string; rev?: string }, deps?: Deps): Promise<SaveResult> {
+  const client = db(deps)
+  const { slug, oldSlug } = await resolveSlug(client, 'category', input.slug, input.name, opts.id)
+  const doc = {
+    name: input.name,
+    slug: { _type: 'slug', current: slug },
+    description: input.description,
+    visible: input.visible,
+    ...(input.image ? { image: toSanityImage(input.image) } : {}),
+  }
+  const { id, rev } = await writeDoc(client, 'category', doc, input.image ? [] : ['image'], opts)
+  return { id, rev, slug, oldSlug }
+}
+
+export async function deleteCategory(id: string, deps?: Deps): Promise<void> {
+  const client = db(deps)
+  const n = await client.fetch<number>('count(*[_type == "product" && category._ref == $id])', { id })
+  if (n > 0) throw new ValidationError(`Danh mục còn ${n} sản phẩm, hãy chuyển sản phẩm sang danh mục khác trước.`)
+  await client.delete(id)
+}
+
+export async function saveBanner(input: BannerInput, opts: { id?: string; rev?: string }, deps?: Deps): Promise<{ id: string; rev: string }> {
+  const doc = {
+    imageDesktop: toSanityImage(input.imageDesktop),
+    imageMobile: toSanityImage(input.imageMobile),
+    alt: input.alt,
+    link: input.link,
+    visible: input.visible,
+  }
+  return writeDoc(db(deps), 'banner', doc, [], opts)
+}
+
+export async function deleteBanner(id: string, deps?: Deps): Promise<void> {
+  await db(deps).delete(id)
+}
+
+/** Writes sortOrder = position in `ids`, all in one transaction. */
+export async function reorder(_type: 'category' | 'banner', ids: string[], deps?: Deps): Promise<void> {
+  const tx = db(deps).transaction()
+  ids.forEach((id, i) => tx.patch(id, (p) => p.set({ sortOrder: i })))
+  await tx.commit()
+}
+
+export async function saveSettings(input: SettingsInput, deps?: Deps): Promise<void> {
+  const { logo, sizeGuide, ...rest } = input
+  await db(deps).createOrReplace({
+    _id: 'siteSettings',
+    _type: 'siteSettings',
+    ...rest,
+    sizeGuide: withKeys(sizeGuide),
+    ...(logo ? { logo: toSanityImage(logo) } : {}),
+  })
+}
+
+export async function saveAbout(input: AboutInput, deps?: Deps): Promise<void> {
+  await db(deps).createOrReplace({
+    _id: 'aboutPage',
+    _type: 'aboutPage',
+    title: input.title,
+    content: input.content,
+    ...(input.image ? { image: toSanityImage(input.image) } : {}),
+  })
 }

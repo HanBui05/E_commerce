@@ -79,3 +79,42 @@ describe('saveProduct', async () => {
     expect(doc.images[0]).toMatchObject({ _type: 'image', asset: { _type: 'reference', _ref: 'image-a-1600x2000-jpg' }, alt: 'a', hotspot: { x: 0.4, y: 0.6 } })
   })
 })
+
+describe('danh mục, banner, thông tin', async () => {
+  const m = await import('@/lib/sanity/mutations')
+  it('không xóa danh mục còn sản phẩm', async () => {
+    const { client, calls } = fakeClient({ fetch: () => 2 })
+    await expect(m.deleteCategory('cat-1', { client })).rejects.toThrow('còn 2 sản phẩm')
+    expect(calls).toEqual([])
+  })
+  it('xóa danh mục trống', async () => {
+    const { client, calls } = fakeClient({ fetch: () => 0 })
+    await m.deleteCategory('cat-1', { client })
+    expect(calls).toContainEqual({ op: 'delete', id: 'cat-1' })
+  })
+  it('reorder ghi sortOrder theo thứ tự trong một transaction', async () => {
+    const { client, calls } = fakeClient()
+    await m.reorder('banner', ['b', 'a'], { client })
+    expect(calls).toEqual([
+      { op: 'tx.set', id: 'b', args: { sortOrder: 0 } },
+      { op: 'tx.set', id: 'a', args: { sortOrder: 1 } },
+      { op: 'tx.commit' },
+    ])
+  })
+  it('thông tin shop ghi vào document cố định siteSettings', async () => {
+    const { client, calls } = fakeClient()
+    await m.saveSettings(
+      { shopName: 'Shop', hotline: '0900', zaloUrl: '', facebookUrl: '', shopeeShopUrl: '', tiktokShopUrl: '', address: '', email: '', sizeGuide: [{ waist: '70', length: '105' }] },
+      { client },
+    )
+    const doc = calls.find((c) => c.op === 'createOrReplace')!.args as any
+    expect(doc._id).toBe('siteSettings')
+    expect(doc._type).toBe('siteSettings')
+    expect(doc.sizeGuide[0]._key).toBeTruthy()
+  })
+  it('danh mục trùng slug thì thêm -2', async () => {
+    const { client } = fakeClient({ fetch: () => ({ taken: ['vi-da'], oldSlug: null }) })
+    const r = await m.saveCategory({ name: 'Ví da', slug: '', description: '', visible: true }, {}, { client })
+    expect(r.slug).toBe('vi-da-2')
+  })
+})

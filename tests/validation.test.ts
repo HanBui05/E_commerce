@@ -112,3 +112,11 @@ describe('các schema khác', () => {
     expect(settingsInput.safeParse({ ...base, sizeGuide: [{ waist: '70–80 cm', length: '105 cm' }] }).success).toBe(true)
   })
 })
+
+describe('bannerInput', () => {
+  it('báo lỗi tiếng Việt khi thiếu ảnh', () => {
+    const r = bannerInput.safeParse({ alt: 'x', link: '', visible: true })
+    expect(r.success).toBe(false)
+    expect(r.error!.issues.map((i) => i.message)).toEqual(['Cần ảnh cho máy tính', 'Cần ảnh cho điện thoại'])
+  })
+})

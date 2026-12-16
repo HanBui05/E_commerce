@@ -4,6 +4,9 @@ import { productStats } from '@/lib/admin-stats'
 import { normalizeSearch } from '@/lib/format'
 import { getAdminProducts } from '@/lib/sanity/admin-queries'
 
+// Admin is per-request (session check), so navigations may block.
+export const instant = false
+
 export const metadata = { title: 'Sản phẩm' }
 
 export default async function AdminProductsPage({ searchParams }: PageProps<'/admin'>) {

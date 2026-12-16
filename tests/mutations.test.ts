@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, expect, it } from 'vitest'
 import { setProductVisible } from '@/lib/sanity/mutations'
 import { ValidationError } from '@/lib/errors'
@@ -32,5 +33,49 @@ describe('deleteProduct', () => {
       { op: 'tx.delete', id: 'product-a' },
       { op: 'tx.commit' },
     ])
+  })
+})
+
+describe('saveProduct', async () => {
+  const { saveProduct } = await import('@/lib/sanity/mutations')
+  const { ConflictError } = await import('@/lib/errors')
+  const valid = {
+    name: 'Thắt lưng', slug: '', sku: 'TL1', categoryId: 'cat-1', price: 890000, compareAtPrice: null, description: [],
+    specs: [{ label: 'Bản', value: '3 cm' }], colors: [{ name: 'Đen', hex: '#1e1a17' }], sizes: ['105 cm'],
+    images: [{ assetRef: 'image-a-1600x2000-jpg', alt: 'a', hotspot: { x: 0.4, y: 0.6 } }],
+    shopeeUrl: '', tiktokUrl: '', visible: true, featured: false, isNew: false, seoTitle: '', seoDescription: '',
+  }
+
+  it('lưu từ tab cũ (revision lệch) báo xung đột', async () => {
+    const err = Object.assign(new Error('Document has unexpected revision ID'), { statusCode: 409 })
+    const { client } = fakeClient({ fetch: () => ({ taken: [], oldSlug: 'a' }), commitError: err })
+    await expect(saveProduct(valid, { id: 'p1', rev: 'old' }, { client })).rejects.toBeInstanceOf(ConflictError)
+  })
+  it('sửa gửi kèm ifRevisionId', async () => {
+    const { client, calls } = fakeClient({ fetch: () => ({ taken: [], oldSlug: 'cu' }) })
+    const r = await saveProduct({ ...valid, slug: 'moi' }, { id: 'p1', rev: 'r1' }, { client })
+    expect(calls).toContainEqual({ op: 'ifRevisionId', id: 'p1', args: 'r1' })
+    expect(r).toMatchObject({ id: 'p1', rev: 'new-rev', slug: 'moi', oldSlug: 'cu' })
+  })
+  it('tên khác nhau nhưng cùng slug thì thêm -2', async () => {
+    const { client } = fakeClient({ fetch: () => ({ taken: ['vi-den'], oldSlug: null }) })
+    const r = await saveProduct({ ...valid, name: 'Ví Đen', slug: '' }, {}, { client })
+    expect(r.slug).toBe('vi-den-2')
+  })
+  it('bật hiển thị mà không có ảnh thì chặn', async () => {
+    const { client, calls } = fakeClient({ fetch: () => ({ taken: [], oldSlug: null }) })
+    await expect(saveProduct({ ...valid, images: [] }, {}, { client })).rejects.toThrow('Cần ít nhất 1 ảnh')
+    expect(calls).toEqual([])
+  })
+  it('lưu đúng dạng Sanity: tham chiếu danh mục, _key, mã màu viết hoa, hotspot', async () => {
+    const { client, calls } = fakeClient({ fetch: () => ({ taken: [], oldSlug: null }) })
+    await saveProduct(valid, {}, { client })
+    const doc = calls.find((c) => c.op === 'create')!.args as Record<string, any>
+    expect(doc._type).toBe('product')
+    expect(doc.category).toEqual({ _type: 'reference', _ref: 'cat-1' })
+    expect(doc.slug).toEqual({ _type: 'slug', current: 'that-lung' })
+    expect(doc.colors[0]).toMatchObject({ name: 'Đen', hex: '#1E1A17' })
+    expect(doc.colors[0]._key).toBeTruthy()
+    expect(doc.images[0]).toMatchObject({ _type: 'image', asset: { _type: 'reference', _ref: 'image-a-1600x2000-jpg' }, alt: 'a', hotspot: { x: 0.4, y: 0.6 } })
   })
 })

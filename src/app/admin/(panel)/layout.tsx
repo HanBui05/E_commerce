@@ -3,6 +3,9 @@ import { Suspense } from 'react'
 import { Sidebar } from '@/components/admin/Sidebar'
 import { requireAdmin } from '@/lib/auth/require-admin'
 
+// Admin is per-request (session check), so navigations may block.
+export const instant = false
+
 export const metadata: Metadata = { title: { default: 'Quản trị', template: '%s · Quản trị' }, robots: { index: false, follow: false } }
 
 export default function PanelLayout({ children }: LayoutProps<'/admin'>) {

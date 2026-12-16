@@ -1,6 +1,8 @@
 import 'server-only'
 import type { SanityClient } from '@sanity/client'
-import { ValidationError } from '@/lib/errors'
+import { ConflictError, ValidationError } from '@/lib/errors'
+import { slugify, uniqueSlug } from '@/lib/format'
+import type { ImageInput, ProductInput } from '@/lib/validation'
 import { writeClient } from './client'
 
 export type Deps = { client?: SanityClient }
@@ -24,4 +26,82 @@ export async function deleteProduct(id: string, deps?: Deps): Promise<void> {
   for (const postId of posts ?? []) tx.patch(postId, (p) => p.unset([`relatedProducts[_ref == "${id}"]`]))
   tx.delete(id)
   await tx.commit()
+}
+
+// ---- helpers shared by every save -----------------------------------------
+
+const newKey = () => crypto.randomUUID().replace(/-/g, '').slice(0, 12)
+const withKeys = <T extends object>(items: T[]) => items.map((it) => ({ _key: newKey(), ...it }))
+const ref = (id: string) => ({ _type: 'reference' as const, _ref: id })
+
+export function toSanityImage(img: ImageInput) {
+  return {
+    _type: 'image' as const,
+    _key: newKey(),
+    asset: ref(img.assetRef),
+    alt: img.alt,
+    ...(img.caption ? { caption: img.caption } : {}),
+    ...(img.hotspot ? { hotspot: img.hotspot } : {}),
+  }
+}
+
+/** Free slug for a document of `type` (other documents' slugs are taken). */
+async function resolveSlug(client: SanityClient, type: string, wanted: string, fallback: string, id?: string) {
+  const r = await client.fetch<{ taken: string[]; oldSlug: string | null }>(
+    `{ "taken": *[_type == $type && _id != $id].slug.current, "oldSlug": *[_id == $id][0].slug.current }`,
+    { type, id: id ?? '' },
+  )
+  const slug = uniqueSlug(slugify(wanted || fallback), new Set(r?.taken ?? []))
+  return { slug, oldSlug: r?.oldSlug ?? null }
+}
+
+const isConflict = (e: unknown) => (e as { statusCode?: number })?.statusCode === 409
+
+/** Create, or update guarded by the revision the form was loaded with. */
+async function writeDoc(client: SanityClient, type: string, doc: Record<string, unknown>, unset: string[], opts: { id?: string; rev?: string }) {
+  try {
+    if (!opts.id) {
+      const created = await client.create({ _type: type, ...doc })
+      return { id: created._id, rev: created._rev }
+    }
+    let patch = client.patch(opts.id)
+    if (opts.rev) patch = patch.ifRevisionId(opts.rev)
+    patch = patch.set(doc)
+    if (unset.length) patch = patch.unset(unset)
+    const saved = await patch.commit()
+    return { id: saved._id, rev: saved._rev }
+  } catch (e) {
+    if (isConflict(e)) throw new ConflictError('Dữ liệu đã thay đổi ở nơi khác. Hãy tải lại trang.')
+    throw e
+  }
+}
+
+export type SaveResult = { id: string; rev: string; slug: string; oldSlug: string | null }
+
+export async function saveProduct(input: ProductInput, opts: { id?: string; rev?: string }, deps?: Deps): Promise<SaveResult> {
+  if (input.visible && input.images.length === 0) throw new ValidationError('Cần ít nhất 1 ảnh để hiển thị sản phẩm')
+  const client = db(deps)
+  const { slug, oldSlug } = await resolveSlug(client, 'product', input.slug, input.name, opts.id)
+  const doc = {
+    name: input.name,
+    slug: { _type: 'slug', current: slug },
+    sku: input.sku,
+    category: ref(input.categoryId),
+    price: input.price,
+    description: input.description,
+    specs: withKeys(input.specs),
+    colors: withKeys(input.colors.map((c) => ({ ...c, hex: c.hex.toUpperCase() }))),
+    sizes: input.sizes,
+    images: input.images.map(toSanityImage),
+    shopeeUrl: input.shopeeUrl,
+    tiktokUrl: input.tiktokUrl,
+    visible: input.visible,
+    featured: input.featured,
+    isNew: input.isNew,
+    seoTitle: input.seoTitle,
+    seoDescription: input.seoDescription,
+    ...(input.compareAtPrice != null ? { compareAtPrice: input.compareAtPrice } : {}),
+  }
+  const { id, rev } = await writeDoc(client, 'product', doc, input.compareAtPrice == null ? ['compareAtPrice'] : [], opts)
+  return { id, rev, slug, oldSlug }
 }

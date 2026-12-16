@@ -2,7 +2,7 @@
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { imageUrl } from '@/lib/image'
 import { checkUpload, isLowResolution } from '@/lib/upload-rules'
 import type { ImageInput } from '@/lib/validation'
@@ -31,6 +31,7 @@ export function ImageManager({ value, onChange, multiple = true, label = 'Ảnh'
   const [progress, setProgress] = useState<string>()
   const [errors, setErrors] = useState<string[]>([])
   const [editing, setEditing] = useState<string>()
+  const dndId = useId() // stable id avoids a server/client mismatch in dnd-kit's aria attributes
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }))
 
   const onFiles = async (files: FileList | null) => {
@@ -68,7 +69,7 @@ export function ImageManager({ value, onChange, multiple = true, label = 'Ảnh'
   return (
     <fieldset className="flex flex-col gap-3">
       <legend className="mb-2 text-sm font-semibold">{label}</legend>
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+      <DndContext id={dndId} sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={value.map((v) => v.assetRef)} strategy={rectSortingStrategy}>
           <ul className="flex flex-col gap-3">
             {value.map((img, i) => (

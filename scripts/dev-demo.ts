@@ -56,7 +56,8 @@ function applyMutations(dataset: Doc[], mutations: Record<string, any>[]) {
       const i = find(body.id)
       if (i < 0) throw new HttpError(404, `Document ${body.id} not found`)
       const doc = { ...dataset[i] }
-      if (body.ifRevisionId && body.ifRevisionId !== doc._rev) throw new HttpError(409, `Document ${body.id} has unexpected revision ID`)
+      const ifRev = body.ifRevisionID ?? body.ifRevisionId // the client sends ifRevisionID
+      if (ifRev && ifRev !== doc._rev) throw new HttpError(409, `Document ${body.id} has unexpected revision ID`)
       for (const [k, v] of Object.entries(body.setIfMissing ?? {})) if (doc[k] === undefined) doc[k] = v
       for (const [k, v] of Object.entries(body.set ?? {})) doc[k] = v
       for (const path of body.unset ?? []) {

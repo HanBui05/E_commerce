@@ -13,10 +13,14 @@
     "dev:demo": "tsx scripts/dev-demo.ts"
   },
   "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@portabletext/react": "^8.0.2",
     "@sanity/client": "^8.18.0",
     "@sanity/image-url": "^2.2.0",
     "bcryptjs": "^3.0.3",
+    "jose": "^6.3.1",
     "next": "16.5.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",

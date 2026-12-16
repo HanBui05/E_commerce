@@ -9,7 +9,7 @@ const valid = {
   NEXT_PUBLIC_SANITY_PROJECT_ID: 'abc123',
   NEXT_PUBLIC_SANITY_DATASET: 'production',
   ADMIN_EMAIL: 'admin@shop.vn',
-  ADMIN_PASSWORD_HASH: '$2a$12$abcdefghijklmnopqrstuv',
+  ADMIN_PASSWORD_HASH: '$2b$12$nEDbdHYN10l8A/f8r1IoHePHMz.bJtV7NHPhkrkrZjDB.aWEdttV2',
   SESSION_SECRET: 'x'.repeat(32),
   NEXT_PUBLIC_SITE_URL: 'http://localhost:3000',
 }
@@ -23,5 +23,14 @@ describe('parseEnv', () => {
   })
   it('NEXT_PUBLIC_GA_ID là tùy chọn', () => {
     expect(parseEnv(valid).NEXT_PUBLIC_GA_ID).toBeUndefined()
+  })
+})
+
+describe('ADMIN_PASSWORD_HASH', () => {
+  it('bỏ dấu \\ trước $ (dạng escape dùng trong .env, docker --env-file giữ nguyên)', () => {
+    expect(parseEnv({ ...valid, ADMIN_PASSWORD_HASH: '\\$2b\\$12\\$nEDbdHYN10l8A/f8r1IoHePHMz.bJtV7NHPhkrkrZjDB.aWEdttV2' }).ADMIN_PASSWORD_HASH).toBe('$2b$12$nEDbdHYN10l8A/f8r1IoHePHMz.bJtV7NHPhkrkrZjDB.aWEdttV2')
+  })
+  it('báo lỗi rõ khi hash đã bị hỏng (thiếu tiền tố $2)', () => {
+    expect(() => parseEnv({ ...valid, ADMIN_PASSWORD_HASH: '/f8r1IoHePHMz.bJtV7NHPhkrkrZjDB.aWEdttV2' })).toThrow(/ADMIN_PASSWORD_HASH/)
   })
 })

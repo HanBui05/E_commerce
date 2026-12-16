@@ -1,0 +1,10 @@
+node_modules
+.next
+.git
+.superpowers
+.env*
+!.env.example
+docs
+tests
+*.md
+tsconfig.tsbuildinfo

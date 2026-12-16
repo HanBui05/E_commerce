@@ -93,4 +93,4 @@ Cập nhật phiên bản mới: `git pull`, build lại image, rồi `docker rm
 - Ảnh upload được xóa EXIF/GPS và xoay đúng chiều trên server trước khi gửi lên Sanity.
 - Mọi thao tác ghi đều kiểm tra phiên đăng nhập và kiểm tra dữ liệu (zod) trên server.
 
-Danh sách kiểm tra thủ công trước khi giao: [docs/checklist-thu-cong.md](docs/checklist-thu-cong.md).
+Danh sách kiểm tra thủ công trước khi giao: `docs/checklist-thu-cong.md` (ghi chú nội bộ, không đưa lên GitHub).

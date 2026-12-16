@@ -43,3 +43,9 @@ next-env.d.ts
 
 # superpowers workspace
 .superpowers/
+
+# internal notes, not pushed
+docs/
+chuan-bi-hop-khach-hang-ecommerce.md
+pham-vi-web-catalog.md
+prompt-thiet-ke.md

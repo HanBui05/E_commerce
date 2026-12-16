@@ -50,7 +50,7 @@ export function RichTextEditor({ value, onChange, allowImages, label }: Props) {
       ...(allowImages ? [SanityImageNode] : []),
     ],
     content: portableTextToTiptap(value ?? []),
-    editorProps: { attributes: { class: 'prose-admin min-h-48 p-3 focus:outline-none', 'aria-label': label, role: 'textbox', 'aria-multiline': 'true' } },
+    editorProps: { attributes: { class: 'prose-admin min-h-48 p-4 focus:outline-none text-sm', 'aria-label': label, role: 'textbox', 'aria-multiline': 'true' } },
     onUpdate: ({ editor }) => onChange(tiptapToPortableText(editor.getJSON())),
   })
   const state = useEditorState({
@@ -68,7 +68,7 @@ export function RichTextEditor({ value, onChange, allowImages, label }: Props) {
       },
   })
 
-  if (!editor) return <div className="min-h-48 border border-ink/20 bg-white" />
+  if (!editor) return <div className="min-h-48 rounded-xl border border-border-strong bg-white" />
 
   const setLink = () => {
     const prev = editor.getAttributes('link').href as string | undefined
@@ -105,23 +105,32 @@ export function RichTextEditor({ value, onChange, allowImages, label }: Props) {
   ]
 
   return (
-    <div className="border border-ink/20 bg-white">
-      <div role="toolbar" aria-label={`Định dạng: ${label}`} className="flex flex-wrap gap-1 border-b border-ink/10 p-1">
+    <div className="overflow-hidden rounded-xl border border-border-strong bg-white focus-within:border-ink">
+      <div role="toolbar" aria-label={`Định dạng: ${label}`} className="flex flex-wrap gap-1 border-b border-border bg-surface p-1.5">
         {tools.map(([text, aria, active, run]) => (
-          <button key={aria} type="button" aria-label={aria} aria-pressed={Boolean(active)} onClick={run} className={`h-10 min-w-10 px-2 text-sm ${active ? 'bg-ink text-white' : 'hover:bg-ink/5'}`}>
+          <button
+            key={aria}
+            type="button"
+            aria-label={aria}
+            aria-pressed={Boolean(active)}
+            onClick={run}
+            className={`h-9 min-w-9 rounded-md px-2.5 text-xs font-semibold transition-colors ${
+              active ? 'bg-ink text-white' : 'text-ink-2 hover:bg-white hover:text-ink'
+            }`}
+          >
             {text}
           </button>
         ))}
         {allowImages && (
           <>
-            <button type="button" aria-label="Chèn ảnh" onClick={() => fileRef.current?.click()} className="h-10 px-2 text-sm hover:bg-ink/5">
-              Ảnh
+            <button type="button" aria-label="Chèn ảnh" onClick={() => fileRef.current?.click()} className="h-9 rounded-md px-2.5 text-xs font-semibold text-ink-2 hover:bg-white hover:text-ink">
+              + Ảnh
             </button>
             <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} onChange={(e) => (addImage(e.target.files?.[0]), (e.target.value = ''))} />
           </>
         )}
       </div>
-      {uploading && <p role="status" className="px-3 py-1 text-xs">{uploading}</p>}
+      {uploading && <p role="status" className="border-b border-border bg-surface/50 px-3 py-1.5 text-xs text-ink-2">{uploading}</p>}
       <EditorContent editor={editor} />
     </div>
   )

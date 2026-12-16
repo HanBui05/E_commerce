@@ -4,7 +4,7 @@ import { useActionState, useState } from 'react'
 import { saveProductAction, type SaveState } from '@/app/admin/(panel)/actions/products'
 import { marketplaceOf } from '@/lib/marketplace'
 import type { ProductInput } from '@/lib/validation'
-import { Field, Section, Toggle, formatPriceInput, inputCls, parsePriceInput } from './fields'
+import { Field, Section, Toggle, formatPriceInput, inputCls, parsePriceInput, textareaCls } from './fields'
 import { ImageManager } from './ImageManager'
 import { RichTextEditor } from './RichTextEditor'
 import { SeoPreview } from './SeoPreview'
@@ -73,21 +73,21 @@ export function ProductForm({ id, rev: initialRev, initial, categories, justCrea
       <Section title="Giá">
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Giá bán (₫) *" error={err('price')}>
-            <input inputMode="numeric" value={formatPriceInput(v.price)} onChange={(e) => set('price', parsePriceInput(e.target.value) ?? 0)} className={inputCls} />
+            <input inputMode="numeric" value={formatPriceInput(v.price)} onChange={(e) => set('price', parsePriceInput(e.target.value) ?? 0)} className={`${inputCls} tabular-nums`} />
           </Field>
           <Field label="Giá gạch (₫)" hint="Để trống nếu không giảm giá." error={err('compareAtPrice')}>
-            <input inputMode="numeric" value={formatPriceInput(v.compareAtPrice)} onChange={(e) => set('compareAtPrice', parsePriceInput(e.target.value))} className={inputCls} />
+            <input inputMode="numeric" value={formatPriceInput(v.compareAtPrice)} onChange={(e) => set('compareAtPrice', parsePriceInput(e.target.value))} className={`${inputCls} tabular-nums`} />
           </Field>
         </div>
       </Section>
 
-      <Section title="Ảnh">
+      <Section title="Ảnh sản phẩm">
         <ImageManager value={v.images} onChange={(imgs) => set('images', imgs)} label="Ảnh sản phẩm (tỉ lệ 4:5, ảnh đầu tiên là ảnh đại diện)" />
-        {(err('images') || errPrefix('images')) && <p role="alert" className="text-sm text-oxblood">{err('images') || errPrefix('images')}</p>}
+        {(err('images') || errPrefix('images')) && <p role="alert" className="text-sm font-medium text-danger">{err('images') || errPrefix('images')}</p>}
       </Section>
 
       <Section title="Mô tả">
-        <RichTextEditor label="Mô tả sản phẩm" value={v.description} onChange={(b) => set('description', b)} />
+        <RichTextEditor label="Mô tả sản phẩm" allowImages value={v.description} onChange={(b) => set('description', b)} />
       </Section>
 
       <Section title="Thông số">
@@ -97,23 +97,23 @@ export function ProductForm({ id, rev: initialRev, initial, categories, justCrea
           onChange={(rows) => set('specs', rows.map(([label, value]) => ({ label, value })))}
           addLabel="+ Thêm thông số"
         />
-        {errPrefix('specs') && <p role="alert" className="text-sm text-oxblood">{errPrefix('specs')}</p>}
+        {errPrefix('specs') && <p role="alert" className="text-sm font-medium text-danger">{errPrefix('specs')}</p>}
       </Section>
 
       <Section title="Màu và size">
-        <div className="flex flex-col gap-2">
-          <p className="text-sm font-medium">Màu</p>
+        <div className="flex flex-col gap-2.5">
+          <p className="text-sm font-medium text-ink">Màu sắc</p>
           {v.colors.map((c, i) => (
             <div key={i} className="flex flex-wrap items-center gap-2">
-              <input aria-label={`Tên màu ${i + 1}`} value={c.name} onChange={(e) => set('colors', v.colors.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} placeholder="Đen" className={`${inputCls} w-40`} />
-              <input type="color" aria-label={`Mã màu ${i + 1}`} value={c.hex} onChange={(e) => set('colors', v.colors.map((x, j) => (j === i ? { ...x, hex: e.target.value } : x)))} className="h-11 w-14 border border-ink/25 bg-white" />
-              <button type="button" onClick={() => set('colors', v.colors.filter((_, j) => j !== i))} className="h-11 px-2 text-sm text-oxblood underline">Xóa</button>
+              <input aria-label={`Tên màu ${i + 1}`} value={c.name} onChange={(e) => set('colors', v.colors.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} placeholder="Đen" className={`${inputCls} !w-44`} />
+              <input type="color" aria-label={`Mã màu ${i + 1}`} value={c.hex} onChange={(e) => set('colors', v.colors.map((x, j) => (j === i ? { ...x, hex: e.target.value } : x)))} className="h-11 w-14 cursor-pointer rounded-lg border border-border-strong bg-white p-1" />
+              <button type="button" onClick={() => set('colors', v.colors.filter((_, j) => j !== i))} className="h-11 rounded-md px-2.5 text-xs font-semibold text-danger hover:bg-danger-soft">Xóa</button>
             </div>
           ))}
-          <button type="button" onClick={() => set('colors', [...v.colors, { name: '', hex: '#1e1a17' }])} className="h-11 self-start text-sm underline">+ Thêm màu</button>
-          {errPrefix('colors') && <p role="alert" className="text-sm text-oxblood">{errPrefix('colors')}</p>}
+          <button type="button" onClick={() => set('colors', [...v.colors, { name: '', hex: '#1e1a17' }])} className="h-10 self-start rounded-md border border-border-strong bg-surface px-3 text-xs font-semibold text-ink hover:border-ink">+ Thêm màu</button>
+          {errPrefix('colors') && <p role="alert" className="text-sm font-medium text-danger">{errPrefix('colors')}</p>}
         </div>
-        <Field label="Size" hint="Cách nhau bằng dấu phẩy, ví dụ: 105 cm, 110 cm, 115 cm" error={errPrefix('sizes')}>
+        <Field label="Size / Chiều dài" hint="Cách nhau bằng dấu phẩy, ví dụ: 105 cm, 110 cm, 115 cm" error={errPrefix('sizes')}>
           <input
             defaultValue={v.sizes.join(', ')}
             onChange={(e) => set('sizes', e.target.value.split(',').map((s) => s.trim()).filter(Boolean))}
@@ -122,20 +122,22 @@ export function ProductForm({ id, rev: initialRev, initial, categories, justCrea
         </Field>
       </Section>
 
-      <Section title="Link sàn">
+      <Section title="Link sàn thương mại">
         <Field label="Link Shopee" error={err('shopeeUrl') || linkHints.shopeeUrl}>
           <input type="url" value={v.shopeeUrl} onChange={(e) => set('shopeeUrl', e.target.value)} onBlur={() => checkLink('shopeeUrl', 'shopee')} placeholder="https://shopee.vn/…" className={inputCls} />
         </Field>
         <Field label="Link TikTok Shop" error={err('tiktokUrl') || linkHints.tiktokUrl}>
           <input type="url" value={v.tiktokUrl} onChange={(e) => set('tiktokUrl', e.target.value)} onBlur={() => checkLink('tiktokUrl', 'tiktok')} placeholder="https://vt.tiktok.com/…" className={inputCls} />
         </Field>
-        <p className="text-xs text-ink-2">Không có link nào thì trang sản phẩm hiện nút liên hệ Zalo.</p>
+        <p className="text-xs text-ink-3">Nếu để trống cả hai link, trang sản phẩm sẽ hiển thị nút liên hệ Zalo.</p>
       </Section>
 
-      <Section title="Trạng thái">
-        <Toggle label="Hiển thị trên web" checked={v.visible} onChange={(b) => set('visible', b)} />
-        <Toggle label="Nổi bật (hiện ở trang chủ)" checked={v.featured} onChange={(b) => set('featured', b)} />
-        <Toggle label="Hàng mới" checked={v.isNew} onChange={(b) => set('isNew', b)} />
+      <Section title="Trạng thái hiển thị">
+        <div className="flex flex-col gap-1">
+          <Toggle label="Hiển thị trên web" checked={v.visible} onChange={(b) => set('visible', b)} />
+          <Toggle label="Nổi bật (hiện ở trang chủ)" checked={v.featured} onChange={(b) => set('featured', b)} />
+          <Toggle label="Hàng mới" checked={v.isNew} onChange={(b) => set('isNew', b)} />
+        </div>
       </Section>
 
       <Section title="SEO">
@@ -143,19 +145,33 @@ export function ProductForm({ id, rev: initialRev, initial, categories, justCrea
           <input value={v.seoTitle} maxLength={70} onChange={(e) => set('seoTitle', e.target.value)} className={inputCls} />
         </Field>
         <Field label="Mô tả SEO" hint={`${v.seoDescription.length}/160`} error={err('seoDescription')}>
-          <textarea value={v.seoDescription} maxLength={160} onChange={(e) => set('seoDescription', e.target.value)} rows={3} className="border border-ink/25 bg-white p-3" />
+          <textarea value={v.seoDescription} maxLength={160} onChange={(e) => set('seoDescription', e.target.value)} rows={3} className={textareaCls} />
         </Field>
         <SeoPreview title={v.seoTitle || v.name} description={v.seoDescription} path={`/san-pham/${v.slug || '…'}`} />
       </Section>
 
-      <div className="fixed inset-x-0 bottom-0 z-10 flex flex-wrap items-center justify-end gap-3 border-t border-ink/15 bg-white px-5 py-3 md:left-60">
-        <p role="status" aria-live="polite" className="mr-auto text-sm">
-          {pending ? 'Đang lưu…' : state.ok && !dirty ? 'Đã lưu' : state.error ? <span className="text-oxblood">{state.error}</span> : dirty ? 'Có thay đổi chưa lưu' : ''}
+      <div className="fixed inset-x-0 bottom-0 z-10 flex flex-wrap items-center justify-end gap-3 border-t border-border bg-white/95 px-5 py-3 shadow-[0_-6px_20px_-14px_rgb(18_19_22/0.16)] backdrop-blur-md md:left-64">
+        <p role="status" aria-live="polite" className="mr-auto text-sm font-medium">
+          {pending ? (
+            <span className="text-ink-2">Đang lưu…</span>
+          ) : state.ok && !dirty ? (
+            <span className="text-success">Đã lưu thành công</span>
+          ) : state.error ? (
+            <span className="text-danger">{state.error}</span>
+          ) : dirty ? (
+            <span className="text-accent">Có thay đổi chưa lưu</span>
+          ) : (
+            ''
+          )}
         </p>
         {id && initial.visible && v.slug && (
-          <Link href={`/san-pham/${v.slug}`} target="_blank" className="btn btn-ghost">Xem trên web ↗</Link>
+          <Link href={`/san-pham/${v.slug}`} target="_blank" className="btn btn-secondary h-10 min-h-10 px-4 text-sm">
+            Xem trên web ↗
+          </Link>
         )}
-        <button type="submit" disabled={pending} className="btn btn-dark disabled:opacity-60">{pending ? 'Đang lưu…' : 'Lưu'}</button>
+        <button type="submit" disabled={pending} className="btn btn-primary h-10 min-h-10 px-6 text-sm disabled:opacity-60">
+          {pending ? 'Đang lưu…' : 'Lưu thay đổi'}
+        </button>
       </div>
     </form>
   )
@@ -163,15 +179,15 @@ export function ProductForm({ id, rev: initialRev, initial, categories, justCrea
 
 function PairList({ items, labels, onChange, addLabel }: { items: [string, string][]; labels: [string, string]; onChange: (rows: [string, string][]) => void; addLabel: string }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2.5">
       {items.map(([a, b], i) => (
         <div key={i} className="flex flex-wrap gap-2">
-          <input aria-label={`${labels[0]} ${i + 1}`} placeholder={labels[0]} value={a} onChange={(e) => onChange(items.map((r, j) => (j === i ? [e.target.value, r[1]] : r)))} className={`${inputCls} w-48`} />
+          <input aria-label={`${labels[0]} ${i + 1}`} placeholder={labels[0]} value={a} onChange={(e) => onChange(items.map((r, j) => (j === i ? [e.target.value, r[1]] : r)))} className={`${inputCls} !w-48`} />
           <input aria-label={`${labels[1]} ${i + 1}`} placeholder={labels[1]} value={b} onChange={(e) => onChange(items.map((r, j) => (j === i ? [r[0], e.target.value] : r)))} className={`${inputCls} min-w-48 flex-1`} />
-          <button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} className="h-11 px-2 text-sm text-oxblood underline">Xóa</button>
+          <button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} className="h-11 rounded-md px-2.5 text-xs font-semibold text-danger hover:bg-danger-soft">Xóa</button>
         </div>
       ))}
-      <button type="button" onClick={() => onChange([...items, ['', '']])} className="h-11 self-start text-sm underline">{addLabel}</button>
+      <button type="button" onClick={() => onChange([...items, ['', '']])} className="h-10 self-start rounded-md border border-border-strong bg-surface px-3 text-xs font-semibold text-ink hover:border-ink">{addLabel}</button>
     </div>
   )
 }

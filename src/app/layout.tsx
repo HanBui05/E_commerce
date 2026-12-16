@@ -1,19 +1,18 @@
 import type { Metadata } from 'next'
-import { Be_Vietnam_Pro, Fraunces } from 'next/font/google'
+import { Inter, Inter_Tight } from 'next/font/google'
 import Script from 'next/script'
 import './globals.css'
 
-const fraunces = Fraunces({
-  variable: '--font-fraunces',
+const interTight = Inter_Tight({
+  variable: '--font-inter-tight',
   subsets: ['latin', 'vietnamese'],
-  axes: ['SOFT', 'opsz'],
-  style: ['normal', 'italic'],
+  display: 'swap',
 })
 
-const beVietnam = Be_Vietnam_Pro({
-  variable: '--font-be-vietnam',
+const inter = Inter({
+  variable: '--font-inter',
   subsets: ['latin', 'vietnamese'],
-  weight: ['400', '500', '600', '700'],
+  display: 'swap',
 })
 
 export const metadata: Metadata = {
@@ -24,8 +23,8 @@ const gaId = process.env.NEXT_PUBLIC_GA_ID
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="vi" className={`${fraunces.variable} ${beVietnam.variable} antialiased`}>
-      <body className="min-h-dvh font-sans">
+    <html lang="vi" className={`${interTight.variable} ${inter.variable} antialiased`}>
+      <body className="min-h-dvh bg-canvas font-sans text-ink selection:bg-ink selection:text-white">
         {children}
         {gaId && (
           <>

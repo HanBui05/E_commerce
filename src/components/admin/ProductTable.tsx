@@ -8,25 +8,33 @@ import type { AdminProductRow } from '@/lib/sanity/admin-queries'
 
 export function ProductTable({ rows }: { rows: AdminProductRow[] }) {
   const [message, setMessage] = useState<string>()
-  if (rows.length === 0) return <p className="py-10">Không có sản phẩm nào khớp.</p>
+  if (rows.length === 0) {
+    return (
+      <div className="rounded-xl border border-border bg-white px-6 py-14 text-center text-sm text-ink-2">
+        Không có sản phẩm nào khớp với bộ lọc hiện tại.
+      </div>
+    )
+  }
   return (
     <>
       {message && (
-        <p role="alert" className="mb-4 border border-oxblood bg-white p-3 text-sm text-oxblood">{message}</p>
+        <p role="alert" className="rounded-xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
+          {message}
+        </p>
       )}
-      <div className="overflow-x-auto bg-white">
-        <table className="w-full min-w-[720px] text-left text-sm">
-          <thead className="border-b border-ink/15 text-xs uppercase text-ink-2">
+      <div className="overflow-x-auto rounded-xl border border-border bg-white">
+        <table className="w-full min-w-[740px] text-left text-sm">
+          <thead className="border-b border-border bg-surface text-xs font-semibold text-ink-2">
             <tr>
-              <th className="p-3">Sản phẩm</th>
-              <th className="p-3">Danh mục</th>
-              <th className="p-3">Giá</th>
-              <th className="p-3">Link sàn</th>
-              <th className="p-3">Hiển thị</th>
-              <th className="p-3"><span className="sr-only">Thao tác</span></th>
+              <th className="px-4 py-3.5">Sản phẩm</th>
+              <th className="px-4 py-3.5">Danh mục</th>
+              <th className="px-4 py-3.5">Giá</th>
+              <th className="px-4 py-3.5">Link sàn</th>
+              <th className="px-4 py-3.5">Hiển thị</th>
+              <th className="px-4 py-3.5"><span className="sr-only">Thao tác</span></th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-border">
             {rows.map((r) => (
               <Row key={r._id} row={r} onError={setMessage} />
             ))}
@@ -57,29 +65,52 @@ function Row({ row, onError }: { row: AdminProductRow; onError: (m?: string) => 
     })
 
   return (
-    <tr className="border-b border-ink/10">
-      <td className="p-3">
-        <div className="flex items-center gap-3">
+    <tr className="transition-colors hover:bg-surface/50">
+      <td className="px-4 py-3">
+        <div className="flex items-center gap-3.5">
           {row.image ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={imageUrl(row.image, { width: 96, aspect: 4 / 5 })} alt="" width={48} height={60} className="h-15 w-12 object-cover" />
+            <img
+              src={imageUrl(row.image, { width: 96, aspect: 4 / 5 })}
+              alt=""
+              width={44}
+              height={55}
+              className="h-14 w-11 shrink-0 rounded-md object-cover ring-1 ring-black/5"
+            />
           ) : (
-            <span className="flex h-15 w-12 items-center justify-center bg-stone text-[10px] text-ink-2">Chưa ảnh</span>
+            <span className="flex h-14 w-11 shrink-0 items-center justify-center rounded-md bg-surface-2 text-[11px] text-ink-3">
+              Trống
+            </span>
           )}
-          <div>
-            <Link href={`/admin/san-pham/${row._id}`} className="font-medium hover:underline">{row.name}</Link>
-            {row.sku && <p className="text-xs text-ink-2">{row.sku}</p>}
+          <div className="min-w-0">
+            <Link href={`/admin/san-pham/${row._id}`} className="font-medium text-ink transition-colors hover:text-accent hover:underline">
+              {row.name}
+            </Link>
+            {row.sku && <p className="mt-0.5 text-xs text-ink-3 tabular-nums">{row.sku}</p>}
           </div>
         </div>
       </td>
-      <td className="p-3">{row.categoryName ?? '—'}</td>
-      <td className="p-3">{formatVnd(row.price)}</td>
-      <td className="p-3 text-xs">
-        <span className={row.shopeeUrl ? '' : 'text-oxblood'}>Shopee {row.shopeeUrl ? '✓' : '✗'}</span>
-        {' · '}
-        <span className={row.tiktokUrl ? '' : 'text-oxblood'}>TikTok {row.tiktokUrl ? '✓' : '✗'}</span>
+      <td className="px-4 py-3 text-ink-2">{row.categoryName ?? '—'}</td>
+      <td className="px-4 py-3 font-medium text-ink tabular-nums">{formatVnd(row.price)}</td>
+      <td className="px-4 py-3">
+        <div className="flex flex-wrap gap-1.5 text-xs font-medium">
+          <span
+            className={`rounded-md px-2 py-0.5 ${
+              row.shopeeUrl ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger'
+            }`}
+          >
+            Shopee {row.shopeeUrl ? '✓' : '✗'}
+          </span>
+          <span
+            className={`rounded-md px-2 py-0.5 ${
+              row.tiktokUrl ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger'
+            }`}
+          >
+            TikTok {row.tiktokUrl ? '✓' : '✗'}
+          </span>
+        </div>
       </td>
-      <td className="p-3">
+      <td className="px-4 py-3">
         <button
           type="button"
           role="switch"
@@ -87,26 +118,36 @@ function Row({ row, onError }: { row: AdminProductRow; onError: (m?: string) => 
           aria-label={`Hiển thị ${row.name}`}
           disabled={pending}
           onClick={toggle}
-          className={`relative h-7 w-12 rounded-full transition-colors ${visible ? 'bg-ink' : 'bg-ink/25'} disabled:opacity-60`}
+          className={`relative h-6 w-11 rounded-full transition-colors ${visible ? 'bg-ink' : 'bg-border-strong'} disabled:opacity-60`}
         >
-          <span className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${visible ? 'left-6' : 'left-1'}`} />
+          <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-xs transition-all ${visible ? 'left-5.5' : 'left-0.5'}`} />
         </button>
       </td>
-      <td className="p-3 text-right">
-        <div className="flex justify-end gap-2">
-          <Link href={`/admin/san-pham/${row._id}`} className="flex min-h-11 items-center px-2 underline underline-offset-4">Sửa</Link>
-          <button type="button" onClick={() => (document.getElementById(dialogId) as HTMLDialogElement).showModal()} className="min-h-11 px-2 text-oxblood underline underline-offset-4">
+      <td className="px-4 py-3 text-right">
+        <div className="flex justify-end gap-1.5">
+          <Link
+            href={`/admin/san-pham/${row._id}`}
+            className="inline-flex h-9 items-center rounded-md border border-border bg-white px-3 text-xs font-semibold text-ink transition-colors hover:border-ink"
+          >
+            Sửa
+          </Link>
+          <button
+            type="button"
+            onClick={() => (document.getElementById(dialogId) as HTMLDialogElement).showModal()}
+            className="inline-flex h-9 items-center rounded-md border border-transparent px-2.5 text-xs font-semibold text-danger transition-colors hover:bg-danger-soft"
+          >
             Xóa
           </button>
         </div>
-        <dialog id={dialogId} className="m-auto max-w-sm p-6 text-left backdrop:bg-black/40">
+        <dialog id={dialogId} className="m-auto w-full max-w-sm rounded-2xl border border-border bg-white p-6 text-left shadow-2xl backdrop:bg-ink/45 backdrop:backdrop-blur-[2px]">
           <form method="dialog" className="flex flex-col gap-4">
-            <p>
-              Xóa sản phẩm <strong>{row.name}</strong>? Không thể hoàn tác.
+            <h3 className="font-display text-lg font-semibold text-ink">Xác nhận xóa</h3>
+            <p className="text-sm leading-relaxed text-ink-2">
+              Xóa sản phẩm <strong className="font-semibold text-ink">{row.name}</strong>? Thao tác này không thể hoàn tác.
             </p>
-            <div className="flex justify-end gap-2">
-              <button value="cancel" className="btn btn-ghost">Hủy</button>
-              <button value="ok" onClick={remove} className="btn btn-primary">Xóa</button>
+            <div className="mt-2 flex justify-end gap-2">
+              <button value="cancel" className="btn btn-secondary h-10 min-h-10 px-4 text-sm">Hủy</button>
+              <button value="ok" onClick={remove} className="btn btn-danger h-10 min-h-10 px-4 text-sm">Xóa sản phẩm</button>
             </div>
           </form>
         </dialog>

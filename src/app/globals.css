@@ -1,99 +1,319 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-stone: #e6e5e1;
-  --color-stone-2: #d9d8d2;
-  --color-ink: #16181b;
-  --color-ink-2: #4a4d52;
-  --color-oxblood: #7c1e19;
-  --color-brass: #b4873a;
-  --font-display: var(--font-fraunces), Georgia, serif;
-  --font-sans: var(--font-be-vietnam), system-ui, sans-serif;
+  --color-canvas: #ffffff;
+  --color-surface: #f7f6f3;
+  --color-surface-2: #efede8;
+  --color-border: #e6e4dd;
+  --color-border-strong: #cfccc3;
+  --color-ink: #121316;
+  --color-ink-2: #525660;
+  --color-ink-3: #6e737e;
+  --color-accent: #8f4722;
+  --color-accent-hover: #753819;
+  --color-accent-soft: #f7efe9;
+  --color-danger: #c42828;
+  --color-danger-soft: #fef2f2;
+  --color-success: #166534;
+  --color-success-soft: #f0fdf4;
+  --color-shopee: #d43819;
+  --color-shopee-hover: #b82e13;
+  --color-zalo: #0068ff;
+
+  --font-display: var(--font-inter-tight), var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  /* Text scale ~1px larger than Tailwind's default for easier reading. */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.1875rem;
 }
 
-body {
-  background: var(--color-stone);
-  color: var(--color-ink);
-}
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
 
-:focus-visible {
-  outline: 2px solid var(--color-oxblood);
-  outline-offset: 2px;
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-size: var(--text-base);
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal-item {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  *,
+  *::before,
+  *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUpSoft {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes heroProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
   }
 }
 
 @layer components {
-/* Saddle-stitch divider: evenly spaced dashes in brass, like hand-sewn thread. */
-.stitch {
-  height: 2px;
-  background-image: repeating-linear-gradient(90deg, var(--color-brass) 0 10px, transparent 10px 16px);
-}
-.stitch-v {
-  width: 2px;
-  background-image: repeating-linear-gradient(180deg, var(--color-brass) 0 10px, transparent 10px 16px);
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1.25rem;
+    border-radius: 0.5rem;
+    border: 1px solid transparent;
+    font-weight: 600;
+    font-size: 0.975rem;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  .btn-primary {
+    background-color: var(--color-ink);
+    border-color: var(--color-ink);
+    color: #ffffff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-color: #27292f;
+    border-color: #27292f;
+  }
+
+  .btn-shopee {
+    background-color: var(--color-shopee);
+    border-color: var(--color-shopee);
+    color: #ffffff;
+    box-shadow: 0 1px 2px rgb(212 56 25 / 0.18);
+  }
+  .btn-shopee:hover:not(:disabled) {
+    background-color: var(--color-shopee-hover);
+    border-color: var(--color-shopee-hover);
+    box-shadow: 0 6px 18px -6px rgb(212 56 25 / 0.42);
+  }
+
+  .btn-tiktok {
+    background-color: var(--color-ink);
+    border-color: var(--color-ink);
+    color: #ffffff;
+    box-shadow: 0 1px 2px rgb(18 19 22 / 0.14);
+  }
+  .btn-tiktok:hover:not(:disabled) {
+    background-color: #26282e;
+    border-color: #26282e;
+    box-shadow: 0 6px 18px -6px rgb(18 19 22 / 0.34);
+  }
+
+  .btn-secondary {
+    background-color: #ffffff;
+    border-color: var(--color-border-strong);
+    color: var(--color-ink);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    border-color: var(--color-ink);
+    background-color: var(--color-surface);
+  }
+
+  .btn-ghost {
+    background-color: transparent;
+    border-color: var(--color-border-strong);
+    color: var(--color-ink);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    border-color: var(--color-ink);
+    background-color: var(--color-surface);
+  }
+
+  .btn-danger {
+    background-color: var(--color-danger);
+    border-color: var(--color-danger);
+    color: #ffffff;
+  }
+  .btn-danger:hover:not(:disabled) {
+    background-color: #a61f1f;
+    border-color: #a61f1f;
+  }
+
+  .nav-link-line {
+    position: relative;
+  }
+  .nav-link-line::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1.5px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .nav-link-line:hover::after,
+  .nav-link-line[data-active="true"]::after {
+    transform: scaleX(1);
+  }
+
+  .skeleton-shimmer {
+    background: linear-gradient(90deg, #f2f1ed 25%, #e8e6e0 50%, #f2f1ed 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite linear;
+  }
+
+  /* Page entrance, applied by (site)/template.tsx on every route change. */
+  .animate-page-in {
+    animation: pageIn 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-slide-up {
+    animation: slideUpSoft 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-slide-right {
+    animation: slideInRight 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
 }
 
-/* Hang tag: clipped top-right corner with a punched hole. */
-.hang-tag {
-  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
-  padding-right: 1.5rem;
+/* Hide scrollbars cleanly on horizontal swipe strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
-.hang-tag::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  right: 0.55rem;
-  width: 5px;
-  height: 5px;
-  margin-top: -2.5px;
-  border-radius: 999px;
-  background: var(--color-stone);
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-/* Stamped label: small caps, wide tracking. */
-.stamp {
-  font-size: 0.7rem;
+/* Rich text editor typography in admin */
+.prose-admin h2 {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
   font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  margin: 1rem 0 0.4rem;
 }
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  min-height: 48px;
-  padding: 0 1.4rem;
-  border: 1.5px solid var(--color-ink);
+.prose-admin h3 {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
   font-weight: 600;
-  font-size: 0.95rem;
-  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  margin: 0.85rem 0 0.35rem;
 }
-.btn-primary {
-  background: var(--color-oxblood);
-  border-color: var(--color-oxblood);
-  color: #fff;
+.prose-admin p {
+  margin: 0.45rem 0;
+  line-height: 1.65;
 }
-.btn-primary:hover { background: #5f1612; border-color: #5f1612; }
-.btn-ghost:hover { background: var(--color-ink); color: var(--color-stone); }
-.btn-dark { background: var(--color-ink); color: var(--color-stone); }
-.btn-dark:hover { background: #2b2e33; }
+.prose-admin ul {
+  list-style: disc;
+  padding-left: 1.4rem;
+  margin: 0.5rem 0;
 }
-
-/* Minimal typography inside the admin rich text editor. */
-.prose-admin h2 { font-size: 1.5rem; font-weight: 600; margin: 0.75rem 0 0.25rem; }
-.prose-admin h3 { font-size: 1.2rem; font-weight: 600; margin: 0.75rem 0 0.25rem; }
-.prose-admin p { margin: 0.4rem 0; }
-.prose-admin ul { list-style: disc; padding-left: 1.4rem; }
-.prose-admin ol { list-style: decimal; padding-left: 1.4rem; }
-.prose-admin blockquote { border-left: 3px solid var(--color-brass); padding-left: 0.8rem; font-style: italic; }
-.prose-admin a { color: var(--color-oxblood); text-decoration: underline; }
-.prose-admin img { max-width: 100%; max-height: 320px; margin: 0.5rem 0; }
-.prose-admin img.ProseMirror-selectednode { outline: 3px solid var(--color-oxblood); }
+.prose-admin ol {
+  list-style: decimal;
+  padding-left: 1.4rem;
+  margin: 0.5rem 0;
+}
+.prose-admin blockquote {
+  border-left: 3px solid var(--color-accent);
+  padding-left: 0.9rem;
+  color: var(--color-ink-2);
+  margin: 0.75rem 0;
+}
+.prose-admin a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose-admin img {
+  max-width: 100%;
+  max-height: 320px;
+  border-radius: 0.5rem;
+  margin: 0.75rem 0;
+}
+.prose-admin img.ProseMirror-selectednode {
+  outline: 2.5px solid var(--color-accent);
+  outline-offset: 2px;
+}

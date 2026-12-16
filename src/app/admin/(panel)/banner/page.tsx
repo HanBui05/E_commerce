@@ -13,7 +13,10 @@ export default async function BannersPage() {
   const rows = await getAdminBanners()
   return (
     <>
-      <h1 className="mb-6 text-2xl font-semibold">Banner</h1>
+      <div className="mb-6">
+        <h1 className="font-display text-2xl font-semibold tracking-[-0.015em] text-ink">Banner trang chủ</h1>
+        <p className="mt-0.5 text-sm text-ink-2">Quản lý hình ảnh đầu trang cho máy tính và điện thoại.</p>
+      </div>
       <BannerManager
         rows={rows.map((r) => ({ _id: r._id, _rev: r._rev, imageDesktop: fromSanityImage(r.imageDesktop), imageMobile: fromSanityImage(r.imageMobile), alt: r.alt ?? '', link: r.link ?? '', visible: r.visible }))}
       />

@@ -19,19 +19,23 @@ export function BannerManager({ rows }: { rows: BannerRow[] }) {
   }
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-ink-2">Banner đầu tiên hiện trên trang chủ. Ảnh máy tính nên ngang 1920×800, ảnh điện thoại dọc 900×1200.</p>
+      <p className="rounded-xl border border-border bg-white px-4 py-3 text-xs leading-relaxed text-ink-2">
+        Các banner đang bật hiển thị sẽ chạy luân phiên ở đầu trang chủ. Khuyến nghị ảnh máy tính ngang <strong>1920×800px</strong>, ảnh điện thoại dọc <strong>900×1200px</strong>.
+      </p>
       {rows.map((r, i) => (
         <BannerEditor key={r._id} row={r} onMove={(d) => move(i, d)} first={i === 0} last={i === rows.length - 1} />
       ))}
-      <details className="bg-white p-4">
-        <summary className="min-h-11 cursor-pointer font-semibold">+ Thêm banner</summary>
-        <BannerEditor row={{ alt: '', link: '', visible: true }} />
+      <details className="rounded-xl border border-dashed border-border-strong bg-white p-5">
+        <summary className="min-h-10 cursor-pointer text-sm font-semibold text-ink">+ Thêm banner mới</summary>
+        <div className="mt-4">
+          <BannerEditor row={{ alt: '', link: '', visible: true }} embedded />
+        </div>
       </details>
     </div>
   )
 }
 
-function BannerEditor({ row, onMove, first, last }: { row: BannerRow; onMove?: (d: number) => void; first?: boolean; last?: boolean }) {
+function BannerEditor({ row, onMove, first, last, embedded }: { row: BannerRow; onMove?: (d: number) => void; first?: boolean; last?: boolean; embedded?: boolean }) {
   const router = useRouter()
   const [v, setV] = useState(row)
   // reorder() changes every document's _rev; pick up the fresh one or the next save reports a conflict.
@@ -52,18 +56,18 @@ function BannerEditor({ row, onMove, first, last }: { row: BannerRow; onMove?: (
       },
     )
   return (
-    <div className="flex flex-col gap-3 bg-white p-4">
+    <div className={`flex flex-col gap-4 ${embedded ? '' : 'rounded-xl border border-border bg-white p-5'}`}>
       <div className="grid gap-4 md:grid-cols-2">
         <div>
           <ImageManager multiple={false} label="Ảnh máy tính *" value={v.imageDesktop ? [v.imageDesktop] : []} onChange={(i) => setV({ ...v, imageDesktop: i[0] })} />
-          {save.err('imageDesktop') && <p role="alert" className="text-xs text-oxblood">{save.err('imageDesktop')}</p>}
+          {save.err('imageDesktop') && <p role="alert" className="mt-1.5 text-xs font-medium text-danger">{save.err('imageDesktop')}</p>}
         </div>
         <div>
           <ImageManager multiple={false} label="Ảnh điện thoại *" value={v.imageMobile ? [v.imageMobile] : []} onChange={(i) => setV({ ...v, imageMobile: i[0] })} />
-          {save.err('imageMobile') && <p role="alert" className="text-xs text-oxblood">{save.err('imageMobile')}</p>}
+          {save.err('imageMobile') && <p role="alert" className="mt-1.5 text-xs font-medium text-danger">{save.err('imageMobile')}</p>}
         </div>
       </div>
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2">
         <Field label="Mô tả banner *" error={save.err('alt')}>
           <input value={v.alt} onChange={(e) => setV({ ...v, alt: e.target.value })} className={inputCls} />
         </Field>
@@ -71,21 +75,23 @@ function BannerEditor({ row, onMove, first, last }: { row: BannerRow; onMove?: (
           <input value={v.link} onChange={(e) => setV({ ...v, link: e.target.value })} className={inputCls} />
         </Field>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
         <Toggle label="Hiển thị" checked={v.visible} onChange={(b) => setV({ ...v, visible: b })} />
-        <span role="status" className="ml-auto text-sm">{save.message || del.message}</span>
+        <span role="status" className="ml-auto text-sm font-medium text-ink-2">{save.message || del.message}</span>
         {onMove && (
           <>
-            <button type="button" disabled={first} onClick={() => onMove(-1)} aria-label="Đưa banner lên" className="h-11 w-11 border border-ink/20 disabled:opacity-30">↑</button>
-            <button type="button" disabled={last} onClick={() => onMove(1)} aria-label="Đưa banner xuống" className="h-11 w-11 border border-ink/20 disabled:opacity-30">↓</button>
+            <button type="button" disabled={first} onClick={() => onMove(-1)} aria-label="Đưa banner lên" className="h-10 w-10 rounded-lg border border-border bg-white text-sm hover:border-ink disabled:opacity-30">↑</button>
+            <button type="button" disabled={last} onClick={() => onMove(1)} aria-label="Đưa banner xuống" className="h-10 w-10 rounded-lg border border-border bg-white text-sm hover:border-ink disabled:opacity-30">↓</button>
           </>
         )}
         {row._id && (
-          <button type="button" onClick={() => confirm('Xóa banner này?') && del.run(() => deleteBannerAction(row._id!), () => router.refresh())} className="h-11 px-3 text-sm text-oxblood underline">
+          <button type="button" onClick={() => confirm('Xóa banner này?') && del.run(() => deleteBannerAction(row._id!), () => router.refresh())} className="h-10 rounded-lg px-3 text-xs font-semibold text-danger hover:bg-danger-soft">
             Xóa
           </button>
         )}
-        <button type="button" disabled={save.pending} onClick={submit} className="btn btn-dark">{row._id ? 'Lưu' : 'Thêm'}</button>
+        <button type="button" disabled={save.pending} onClick={submit} className="btn btn-primary h-10 min-h-10 px-5 text-sm">
+          {row._id ? 'Lưu' : 'Thêm'}
+        </button>
       </div>
     </div>
   )

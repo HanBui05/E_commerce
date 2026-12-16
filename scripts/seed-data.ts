@@ -33,7 +33,6 @@ export async function buildDocs(upload: UploadImage): Promise<Record<string, unk
   const categories = [
     { _id: 'cat-that-lung', name: 'Thắt lưng', slug: 'that-lung', tone: '#3B2A20' },
     { _id: 'cat-vi-da', name: 'Ví da', slug: 'vi-da', tone: '#6B4426' },
-    { _id: 'cat-combo', name: 'Combo quà tặng', slug: 'combo-qua-tang', tone: '#4A3A2E' },
   ]
 
   const products = [
@@ -41,10 +40,8 @@ export async function buildDocs(upload: UploadImage): Promise<Record<string, unk
     { id: 'tl011', name: 'Thắt lưng khóa tự động – mặt thép không gỉ', cat: 'cat-that-lung', price: 1190000, compare: null, featured: false, isNew: true },
     { id: 'tl017', name: 'Thắt lưng Classic vân sần – bản 3.4 cm', cat: 'cat-that-lung', price: 1290000, compare: 1490000, featured: true, isNew: false },
     { id: 'tl023', name: 'Thắt lưng da dập vân cá sấu – khóa tự động', cat: 'cat-that-lung', price: 1390000, compare: null, featured: true, isNew: false },
-    { id: 'vd002', name: 'Ví da bò dáng ngang – 8 ngăn thẻ', cat: 'cat-vi-da', price: 690000, compare: null, featured: false, isNew: true },
+    { id: 'vd002', name: 'Ví da bò dáng ngang – 8 ngăn thẻ', cat: 'cat-vi-da', price: 690000, compare: null, featured: true, isNew: true },
     { id: 'vd005', name: 'Ví da đứng mini – da trơn', cat: 'cat-vi-da', price: 590000, compare: null, featured: false, isNew: true },
-    { id: 'cb001', name: 'Combo thắt lưng + ví – hộp quà', cat: 'cat-combo', price: 1680000, compare: 1980000, featured: true, isNew: false },
-    { id: 'cb002', name: 'Combo quà tặng – thắt lưng, ví và móc khóa', cat: 'cat-combo', price: 1980000, compare: 2180000, featured: false, isNew: true },
   ]
   const tones = ['#2B2622', '#5A3B26', '#7A5A3E', '#3D3731']
 

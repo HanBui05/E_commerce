@@ -68,44 +68,44 @@ export function ImageManager({ value, onChange, multiple = true, label = 'Ảnh'
 
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="mb-2 text-sm font-semibold">{label}</legend>
+      <legend className="mb-2 text-sm font-medium text-ink">{label}</legend>
       <DndContext id={dndId} sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={value.map((v) => v.assetRef)} strategy={rectSortingStrategy}>
           <ul className="flex flex-col gap-3">
             {value.map((img, i) => (
               <SortableItem key={img.assetRef} id={img.assetRef}>
                 {(handle) => (
-                  <div className="flex flex-col gap-3 border border-ink/15 bg-white p-3">
+                  <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface/50 p-3.5">
                     <div className="flex flex-wrap items-start gap-3">
-                      <button type="button" {...handle} aria-label={`Kéo để đổi vị trí ảnh ${i + 1}`} className="flex h-11 w-8 cursor-grab items-center justify-center text-ink-2">
+                      <button type="button" {...handle} aria-label={`Kéo để đổi vị trí ảnh ${i + 1}`} className="flex h-10 w-8 cursor-grab items-center justify-center rounded-md text-ink-3 hover:bg-white hover:text-ink">
                         ⋮⋮
                       </button>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={imageUrl({ asset: { _ref: img.assetRef }, hotspot: img.hotspot }, { width: 160, aspect: 4 / 5 })} alt="" width={64} height={80} className="h-20 w-16 object-cover" />
+                      <img src={imageUrl({ asset: { _ref: img.assetRef }, hotspot: img.hotspot }, { width: 160, aspect: 4 / 5 })} alt="" width={64} height={80} className="h-20 w-16 rounded-lg object-cover ring-1 ring-black/5" />
                       <div className="flex min-w-48 flex-1 flex-col gap-2">
-                        {multiple && i === 0 && <span className="self-start bg-ink px-2 py-0.5 text-xs text-white">Ảnh đại diện</span>}
+                        {multiple && i === 0 && <span className="self-start rounded-md bg-ink px-2 py-0.5 text-xs font-semibold text-white">Ảnh đại diện</span>}
                         {(() => {
                           const d = dims(img.assetRef)
                           return d && isLowResolution(d.w, d.h) ? (
-                            <span className="text-xs text-oxblood">Ảnh nhỏ ({d.w}×{d.h}px), có thể bị mờ. Nên dùng ảnh cạnh dài từ 1200px.</span>
+                            <span className="text-xs font-medium text-danger">Ảnh nhỏ ({d.w}×{d.h}px), có thể bị mờ. Nên dùng ảnh cạnh dài từ 1200px.</span>
                           ) : null
                         })()}
-                        <label className="flex flex-col gap-1 text-xs">
+                        <label className="flex flex-col gap-1 text-xs text-ink-2">
                           Mô tả ảnh (alt) – ghi ngắn những gì trong ảnh
-                          <input value={img.alt} onChange={(e) => update(i, { alt: e.target.value })} className="h-10 border border-ink/20 px-2 text-sm" />
+                          <input value={img.alt} onChange={(e) => update(i, { alt: e.target.value })} className="h-10 rounded-lg border border-border-strong bg-white px-3 text-sm text-ink focus:border-ink focus:outline-none" />
                         </label>
                       </div>
-                      <div className="flex flex-wrap gap-1">
+                      <div className="flex flex-wrap gap-1.5">
                         {multiple && (
                           <>
-                            <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Đưa ảnh ${i + 1} lên trước`} className="h-11 w-11 border border-ink/20 disabled:opacity-30">↑</button>
-                            <button type="button" onClick={() => move(i, 1)} disabled={i === value.length - 1} aria-label={`Đưa ảnh ${i + 1} ra sau`} className="h-11 w-11 border border-ink/20 disabled:opacity-30">↓</button>
+                            <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Đưa ảnh ${i + 1} lên trước`} className="h-10 w-10 rounded-lg border border-border bg-white text-sm hover:border-ink disabled:opacity-30">↑</button>
+                            <button type="button" onClick={() => move(i, 1)} disabled={i === value.length - 1} aria-label={`Đưa ảnh ${i + 1} ra sau`} className="h-10 w-10 rounded-lg border border-border bg-white text-sm hover:border-ink disabled:opacity-30">↓</button>
                           </>
                         )}
-                        <button type="button" onClick={() => setEditing(editing === img.assetRef ? undefined : img.assetRef)} aria-expanded={editing === img.assetRef} className="h-11 border border-ink/20 px-3 text-sm">
+                        <button type="button" onClick={() => setEditing(editing === img.assetRef ? undefined : img.assetRef)} aria-expanded={editing === img.assetRef} className="h-10 rounded-lg border border-border bg-white px-3 text-xs font-semibold text-ink hover:border-ink">
                           Trọng tâm
                         </button>
-                        <button type="button" onClick={() => onChange(value.filter((_, j) => j !== i))} className="h-11 px-3 text-sm text-oxblood underline">
+                        <button type="button" onClick={() => onChange(value.filter((_, j) => j !== i))} className="h-10 rounded-lg px-2.5 text-xs font-semibold text-danger hover:bg-danger-soft">
                           Xóa
                         </button>
                       </div>
@@ -118,13 +118,13 @@ export function ImageManager({ value, onChange, multiple = true, label = 'Ảnh'
           </ul>
         </SortableContext>
       </DndContext>
-      <label className="flex min-h-11 cursor-pointer items-center justify-center border border-dashed border-ink/40 bg-white px-4 py-3 text-sm">
-        {multiple ? '+ Thêm ảnh (JPG, PNG, WebP, tối đa 15MB)' : value.length ? 'Thay ảnh' : '+ Chọn ảnh'}
+      <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-dashed border-border-strong bg-surface/50 px-4 py-3 text-sm font-medium text-ink-2 transition-colors hover:border-ink hover:bg-white hover:text-ink">
+        {multiple ? '+ Thêm ảnh (JPG, PNG, WebP, tối đa 15MB)' : value.length ? 'Thay ảnh' : '+ Chọn ảnh tải lên'}
         <input type="file" accept="image/jpeg,image/png,image/webp" multiple={multiple} className="sr-only" disabled={Boolean(progress)} onChange={(e) => (onFiles(e.target.files), (e.target.value = ''))} />
       </label>
-      {progress && <p role="status" className="text-sm">{progress}</p>}
+      {progress && <p role="status" className="text-xs font-medium text-ink-2">{progress}</p>}
       {errors.map((e) => (
-        <p key={e} role="alert" className="text-sm text-oxblood">{e}</p>
+        <p key={e} role="alert" className="text-xs font-medium text-danger">{e}</p>
       ))}
     </fieldset>
   )

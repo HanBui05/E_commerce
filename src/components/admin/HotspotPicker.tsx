@@ -10,9 +10,9 @@ export function HotspotPicker({ assetRef, value = { x: 0.5, y: 0.5 }, onChange }
   const img = { asset: { _ref: assetRef } }
   const nudge = (dx: number, dy: number) => onChange({ x: clamp(value.x + dx), y: clamp(value.y + dy) })
   return (
-    <div className="flex flex-wrap gap-4">
+    <div className="flex flex-wrap gap-4 rounded-lg border border-border bg-white p-3.5">
       <div>
-        <p className="mb-1 text-xs text-ink-2">Bấm vào ảnh để đặt điểm trọng tâm (dùng phím mũi tên khi đang chọn ảnh)</p>
+        <p className="mb-1.5 text-xs text-ink-2">Bấm vào ảnh để đặt điểm trọng tâm (dùng phím mũi tên khi đang chọn ảnh)</p>
         <button
           type="button"
           aria-label={`Điểm trọng tâm: ngang ${Math.round(value.x * 100)}%, dọc ${Math.round(value.y * 100)}%`}
@@ -28,21 +28,21 @@ export function HotspotPicker({ assetRef, value = { x: 0.5, y: 0.5 }, onChange }
               nudge(...moves[e.key])
             }
           }}
-          className="relative block cursor-crosshair"
+          className="relative block cursor-crosshair overflow-hidden rounded-lg"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={imageUrl(img, { width: 480 })} alt="" className="block max-h-80 w-auto" />
           <span
             aria-hidden="true"
-            className="absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_2px_#7c1e19]"
+            className="absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_2px_#8f4722]"
             style={{ left: `${value.x * 100}%`, top: `${value.y * 100}%` }}
           />
         </button>
       </div>
       <div>
-        <p className="mb-1 text-xs text-ink-2">Xem trước khung 4:5</p>
+        <p className="mb-1.5 text-xs text-ink-2">Xem trước khung 4:5</p>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={imageUrl({ ...img, hotspot: value }, { width: 200, aspect: 4 / 5 })} alt="" width={160} height={200} className="block w-40" />
+        <img src={imageUrl({ ...img, hotspot: value }, { width: 200, aspect: 4 / 5 })} alt="" width={160} height={200} className="block w-40 rounded-lg ring-1 ring-black/10" />
       </div>
     </div>
   )

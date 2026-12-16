@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
-import { CatalogView } from '@/components/site/catalog/CatalogView'
+import { CatalogSkeleton, CatalogView } from '@/components/site/catalog/CatalogView'
 import { getCategories, getCategoryBySlug } from '@/lib/sanity/queries'
 
 export async function generateStaticParams() {
@@ -19,10 +20,23 @@ export default async function CategoryPage({ params, searchParams }: PageProps<'
   const category = await getCategoryBySlug((await params).slug)
   if (!category) notFound()
   return (
-    <div className="mx-auto max-w-[1360px] px-5 py-12 md:px-10">
-      <h1 className="mb-4 font-display text-5xl tracking-tight">{category.name}</h1>
-      {category.description && <p className="mb-10 max-w-2xl text-ink-2">{category.description}</p>}
-      <Suspense fallback={<p>Đang tải…</p>}>
+    <div className="mx-auto max-w-[1320px] px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+      <nav aria-label="Đường dẫn" className="mb-4 text-xs text-ink-3">
+        <ol className="flex items-center gap-2">
+          <li><Link href="/" className="hover:text-ink">Trang chủ</Link></li>
+          <li aria-hidden="true">/</li>
+          <li><Link href="/san-pham" className="hover:text-ink">Sản phẩm</Link></li>
+          <li aria-hidden="true">/</li>
+          <li className="font-medium text-ink">{category.name}</li>
+        </ol>
+      </nav>
+
+      <header className="mb-8 border-b border-border pb-6">
+        <h1 className="font-display text-2xl font-semibold tracking-[-0.015em] text-ink sm:text-3xl">{category.name}</h1>
+        {category.description && <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-2">{category.description}</p>}
+      </header>
+
+      <Suspense fallback={<CatalogSkeleton />}>
         <CatalogView searchParams={searchParams} basePath={`/danh-muc/${category.slug}`} category={category.slug} />
       </Suspense>
     </div>

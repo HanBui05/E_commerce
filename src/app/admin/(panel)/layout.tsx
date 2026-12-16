@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: { default: 'Quản trị', template: 
 
 export default function PanelLayout({ children }: LayoutProps<'/admin'>) {
   return (
-    <Suspense fallback={<p className="p-6">Đang tải…</p>}>
+    <Suspense fallback={<div className="flex min-h-dvh items-center justify-center bg-surface text-sm text-ink-2">Đang tải…</div>}>
       <Shell>{children}</Shell>
     </Suspense>
   )
@@ -19,9 +19,11 @@ export default function PanelLayout({ children }: LayoutProps<'/admin'>) {
 async function Shell({ children }: { children: React.ReactNode }) {
   const { email } = await requireAdmin()
   return (
-    <div className="flex min-h-dvh flex-col bg-[#f4f4f2] md:flex-row">
+    <div className="flex min-h-dvh flex-col bg-surface md:flex-row">
       <Sidebar email={email} />
-      <main className="min-w-0 flex-1 p-5 md:p-8">{children}</main>
+      <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+        <div className="mx-auto max-w-5xl">{children}</div>
+      </main>
     </div>
   )
 }

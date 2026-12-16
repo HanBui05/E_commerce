@@ -14,7 +14,10 @@ export default async function AboutAdminPage() {
   const a = ((await getAdminAbout()) ?? {}) as Record<string, any>
   return (
     <>
-      <h1 className="mb-6 text-2xl font-semibold">Trang giới thiệu</h1>
+      <div className="mb-6">
+        <h1 className="font-display text-2xl font-semibold tracking-[-0.015em] text-ink">Trang giới thiệu</h1>
+        <p className="mt-0.5 text-sm text-ink-2">Nội dung câu chuyện thương hiệu và nguồn hàng hiển thị tại /gioi-thieu.</p>
+      </div>
       <AboutForm initial={{ title: a.title ?? 'Về chúng tôi', content: a.content ?? [], image: fromSanityImage(a.image) }} />
     </>
   )

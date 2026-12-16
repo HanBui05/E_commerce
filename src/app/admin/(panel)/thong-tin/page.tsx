@@ -15,7 +15,10 @@ export default async function SettingsPage() {
   const str = (k: string) => (typeof s[k] === 'string' ? s[k] : '')
   return (
     <>
-      <h1 className="mb-6 text-2xl font-semibold">Thông tin shop</h1>
+      <div className="mb-6">
+        <h1 className="font-display text-2xl font-semibold tracking-[-0.015em] text-ink">Thông tin shop</h1>
+        <p className="mt-0.5 text-sm text-ink-2">Cập nhật tên thương hiệu, hotline, link gian hàng và bảng hướng dẫn chọn size.</p>
+      </div>
       <SettingsForm
         initial={{
           shopName: str('shopName'),

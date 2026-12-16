@@ -34,6 +34,12 @@ export function CategoryManager({ rows }: { rows: CategoryRow[] }) {
 function CategoryEditor({ row, onMove, first, last }: { row: CategoryRow; onMove?: (d: number) => void; first?: boolean; last?: boolean }) {
   const router = useRouter()
   const [v, setV] = useState(row)
+  // reorder() changes every document's _rev; pick up the fresh one or the next save reports a conflict.
+  const [seenRev, setSeenRev] = useState(row._rev)
+  if (row._rev !== seenRev) {
+    setSeenRev(row._rev)
+    setV((p) => ({ ...p, _rev: row._rev }))
+  }
   const save = useSave()
   const del = useSave()
   const submit = () =>

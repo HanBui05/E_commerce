@@ -7,8 +7,9 @@ export async function proxy(request: NextRequest) {
   if (pathname === '/admin/login') return NextResponse.next()
   const token = request.cookies.get(SESSION_COOKIE)?.value
   if (token && (await verifySessionToken(token))) return NextResponse.next()
-  if (pathname.startsWith('/api/')) return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 })
   return NextResponse.redirect(new URL('/admin/login', request.url))
 }
 
-export const config = { matcher: ['/admin/:path*', '/api/admin/:path*'] }
+// /api/admin is left out on purpose: proxy buffers bodies only up to 10MB and uploads go to 15MB.
+// The upload route checks the session itself.
+export const config = { matcher: ['/admin/:path*'] }

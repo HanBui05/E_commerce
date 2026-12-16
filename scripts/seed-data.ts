@@ -78,6 +78,13 @@ export async function buildDocs(upload: UploadImage): Promise<Record<string, unk
     })
   }
 
+  // A hidden draft without images: must never appear on the public site.
+  docs.push({
+    _id: 'product-nhap', _type: 'product', name: 'Sản phẩm nháp (đang ẩn)', slug: slug('san-pham-nhap'), sku: 'NHAP',
+    category: ref('cat-that-lung'), price: 500000, compareAtPrice: null, description: [], specs: [], colors: [], sizes: [], images: [],
+    shopeeUrl: '', tiktokUrl: '', visible: false, featured: true, isNew: true, sortOrder: 99, seoTitle: '', seoDescription: '',
+  })
+
   for (let i = 0; i < 2; i++) {
     docs.push({
       _id: `banner-${i + 1}`, _type: 'banner', alt: `Banner ${i + 1}`, link: '/san-pham', visible: true, sortOrder: i,
@@ -87,7 +94,7 @@ export async function buildDocs(upload: UploadImage): Promise<Record<string, unk
   }
 
   const posts = [
-    { id: 'phan-biet-da-that', title: 'Cách phân biệt da thật và da giả', related: ['product-tl004', 'product-vd002'] },
+    { id: 'phan-biet-da-that', title: 'Cách phân biệt da thật và da giả', related: ['product-tl004', 'product-vd002', 'product-nhap'] },
     { id: 'chon-size-that-lung', title: 'Chọn size thắt lưng đúng ngay lần đầu', related: ['product-tl004', 'product-tl017'] },
     { id: 'bao-quan-do-da', title: 'Bảo quản đồ da để dùng nhiều năm', related: [] },
   ]

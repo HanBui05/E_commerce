@@ -29,7 +29,7 @@ export const SEARCHABLE_PRODUCTS = `*[_type == "product" && visible == true] | o
 
 export const POST_BY_SLUG = `*[_type == "post" && visible == true && slug.current == $slug][0]{
   _id, _updatedAt, title, "slug": slug.current, excerpt, coverImage, publishedAt, content, seoTitle, seoDescription,
-  "relatedProducts": coalesce(relatedProducts[]->[visible == true]${CARD}, [])
+  "relatedProducts": coalesce(relatedProducts[@->visible == true]->${CARD}, [])
 }`
 
 const POSTS_PAGE = `{

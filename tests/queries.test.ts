@@ -40,7 +40,7 @@ describe('truy vấn cố định chỉ lấy dữ liệu đang hiển thị', (
     ['SEARCHABLE_PRODUCTS', SEARCHABLE_PRODUCTS],
   ])('%s', (_, q) => expect(q).toContain('visible == true'))
   it('sản phẩm liên quan trong bài blog lọc sản phẩm ẩn', () => {
-    expect(POST_BY_SLUG).toMatch(/relatedProducts\[\]->\[visible == true\]/)
+    expect(POST_BY_SLUG).toContain("relatedProducts[@->visible == true]->")
   })
 })
 

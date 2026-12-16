@@ -12,7 +12,7 @@ import { VariantPicker } from '@/components/site/product/VariantPicker'
 import { buyLinks } from '@/lib/buy-links'
 import { ogImageUrl, imageUrl } from '@/lib/image'
 import { getProductBySlug, getRelatedProducts, getSettings, getSitemapEntries } from '@/lib/sanity/queries'
-import type { PortableText } from '@/lib/sanity/types'
+import { portableTextToPlain } from '@/lib/richtext/plain'
 
 export async function generateStaticParams() {
   const { products } = await getSitemapEntries()
@@ -20,19 +20,11 @@ export async function generateStaticParams() {
   return products.length ? products.map((p) => ({ slug: p.slug })) : [{ slug: '__placeholder__' }]
 }
 
-function plainText(blocks?: PortableText): string {
-  return (blocks ?? [])
-    .map((b) => (Array.isArray(b.children) ? (b.children as { text?: string }[]).map((c) => c.text ?? '').join('') : ''))
-    .join(' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
-
 export async function generateMetadata({ params }: PageProps<'/san-pham/[slug]'>): Promise<Metadata> {
   const { slug } = await params
   const [product, settings] = await Promise.all([getProductBySlug(slug), getSettings()])
   if (!product) return {}
-  const description = product.seoDescription || plainText(product.description).slice(0, 160)
+  const description = product.seoDescription || portableTextToPlain(product.description ?? []).slice(0, 160)
   const title = product.seoTitle || `${product.name} | ${settings.shopName}`
   return {
     title,
@@ -62,7 +54,7 @@ export default async function ProductPage({ params }: PageProps<'/san-pham/[slug
       name: product.name,
       sku: product.sku,
       image: product.images.slice(0, 4).map((img) => imageUrl(img, { width: 1200, aspect: 4 / 5 })),
-      description: plainText(product.description),
+      description: portableTextToPlain(product.description ?? []),
       brand: { '@type': 'Brand', name: settings.shopName },
       offers: {
         '@type': 'Offer',

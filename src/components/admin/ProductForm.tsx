@@ -9,6 +9,8 @@ import { ImageManager } from './ImageManager'
 import { RichTextEditor } from './RichTextEditor'
 import { SeoPreview } from './SeoPreview'
 import { useUnsavedWarning } from './useUnsavedWarning'
+import { SaveToast } from './SaveToast'
+import { ColorField, SizeField, VariantTable } from './VariantFields'
 
 type Props = { id?: string; rev?: string; initial: ProductInput; categories: { _id: string; name: string }[]; justCreated?: boolean }
 
@@ -25,7 +27,7 @@ export function ProductForm({ id, rev: initialRev, initial, categories, justCrea
   if (state.ok && state.savedAt && state.savedAt !== seenSave) {
     setSeenSave(state.savedAt)
     if (state.rev) setRev(state.rev)
-    if (state.slug) setV((p) => ({ ...p, slug: state.slug! }))
+    if (state.slug) setV((p) => ({ ...p, slug: state.slug!, sku: state.sku ?? p.sku }))
     setDirty(false)
   }
 
@@ -42,24 +44,35 @@ export function ProductForm({ id, rev: initialRev, initial, categories, justCrea
     setLinkHints((h) => ({ ...h, [field]: ok ? '' : `Link không phải của ${platform === 'shopee' ? 'Shopee' : 'TikTok Shop'} (phải bắt đầu bằng https://).` }))
   }
 
+  const savedHint = !v.visible
+    ? { kind: 'warning' as const, title: 'Đã lưu, nhưng sản phẩm đang ẩn', detail: 'Khách chưa thấy sản phẩm này. Bật "Hiển thị trên web" ở mục Trạng thái hiển thị rồi bấm Lưu.' }
+    : !v.featured && !v.isNew
+      ? { title: 'Đã lưu thành công', detail: 'Sản phẩm đã hiện ở trang Tất cả sản phẩm. Muốn hiện ở trang chủ, bật "Nổi bật" hoặc "Hàng mới".' }
+      : { title: 'Đã lưu thành công', detail: 'Sản phẩm đã hiện trên web và trang chủ.' }
+
   return (
     <form action={action} className="flex flex-col gap-5 pb-24">
+      <SaveToast result={state} success={savedHint} />
       <input type="hidden" name="id" value={id ?? ''} />
       <input type="hidden" name="rev" value={rev ?? ''} />
       <input type="hidden" name="payload" value={JSON.stringify(v)} />
 
-      <Section title="Thông tin cơ bản">
+      <Section title="Thông tin cơ bản" help={'Tên sản phẩm hiện trên web và kết quả tìm kiếm.\nĐường dẫn là phần cuối link sản phẩm, để trống sẽ tự tạo từ tên.\nMã sản phẩm giúp khách báo đúng mẫu khi hỏi mua.'}>
         <Field label="Tên sản phẩm *" error={err('name')}>
           <input value={v.name} onChange={(e) => set('name', e.target.value)} aria-invalid={Boolean(err('name'))} className={inputCls} />
         </Field>
         <div className="grid gap-4 md:grid-cols-3">
-          <Field label="Đường dẫn (slug)" hint="Để trống sẽ tự tạo từ tên." error={err('slug')}>
+          <Field label="Đường dẫn trên web" hint="Phần cuối của link sản phẩm. Để trống, web tự tạo từ tên." error={err('slug')}>
             <input value={v.slug} onChange={(e) => set('slug', e.target.value)} className={inputCls} />
           </Field>
-          <Field label="Mã sản phẩm" error={err('sku')}>
-            <input value={v.sku} onChange={(e) => set('sku', e.target.value)} className={inputCls} />
+          <Field label="Mã sản phẩm" hint="Gõ tiền tố, ví dụ SP-TL, web tự thêm số: SP-TL-01, SP-TL-02… Để trống sẽ là SP-01." error={err('sku')}>
+            <input value={v.sku} onChange={(e) => set('sku', e.target.value)} placeholder="VD: SP-TL" className={inputCls} />
           </Field>
-          <Field label="Danh mục *" error={err('categoryId')}>
+          <Field
+            label="Danh mục *"
+            error={err('categoryId')}
+            hint={categories.length === 0 ? <>Chưa có danh mục nào. <Link href="/admin/danh-muc" className="font-semibold text-accent underline">Tạo danh mục trước</Link>.</> : undefined}
+          >
             <select value={v.categoryId} onChange={(e) => set('categoryId', e.target.value)} aria-invalid={Boolean(err('categoryId'))} className={inputCls}>
               <option value="">— Chọn danh mục —</option>
               {categories.map((c) => (
@@ -70,7 +83,12 @@ export function ProductForm({ id, rev: initialRev, initial, categories, justCrea
         </div>
       </Section>
 
-      <Section title="Giá">
+      <Section title="Ảnh sản phẩm" help={'Ảnh đầu tiên là ảnh bìa, hiện ở danh sách sản phẩm và trang chủ.\nKéo thả hoặc bấm mũi tên ↑ ↓ để đổi thứ tự.\nNên dùng ảnh dọc, rõ nét. Nếu ảnh bị cắt mất phần quan trọng, bấm "Chỉnh khung ảnh".'}>
+        <ImageManager value={v.images} onChange={(imgs) => set('images', imgs)} label="Ảnh đầu tiên là ảnh bìa. Nên dùng ảnh dọc." />
+        {(err('images') || errPrefix('images')) && <p role="alert" className="text-sm font-medium text-danger">{err('images') || errPrefix('images')}</p>}
+      </Section>
+
+      <Section title="Giá" help={'Giá bán hiện trên web kèm chữ "giá tham khảo".\nGiá gạch là giá gốc trước khi giảm; web tự tính % giảm. Không giảm giá thì để trống.'}>
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Giá bán (₫) *" error={err('price')}>
             <input inputMode="numeric" value={formatPriceInput(v.price)} onChange={(e) => set('price', parsePriceInput(e.target.value) ?? 0)} className={`${inputCls} tabular-nums`} />
@@ -81,16 +99,13 @@ export function ProductForm({ id, rev: initialRev, initial, categories, justCrea
         </div>
       </Section>
 
-      <Section title="Ảnh sản phẩm">
-        <ImageManager value={v.images} onChange={(imgs) => set('images', imgs)} label="Ảnh sản phẩm (tỉ lệ 4:5, ảnh đầu tiên là ảnh đại diện)" />
-        {(err('images') || errPrefix('images')) && <p role="alert" className="text-sm font-medium text-danger">{err('images') || errPrefix('images')}</p>}
+      <Section title="Màu và size" help={'Khách bấm chọn màu và size trên web để xem ảnh và giá, sau đó đặt hàng trên Shopee/TikTok Shop.\nChọn màu và size xong, bảng phân loại bên dưới tự tạo đủ các lựa chọn để bạn chỉnh giá, mã và tình trạng còn hàng.'}>
+        <ColorField images={v.images} value={v.colors} onChange={(c) => set('colors', c)} error={errPrefix('colors')} />
+        <SizeField value={v.sizes} onChange={(z) => set('sizes', z)} error={errPrefix('sizes')} />
+        <VariantTable colors={v.colors} sizes={v.sizes} value={v.variants ?? []} onChange={(x) => set('variants', x)} basePrice={v.price} productSku={v.sku} />
       </Section>
 
-      <Section title="Mô tả">
-        <RichTextEditor label="Mô tả sản phẩm" allowImages value={v.description} onChange={(b) => set('description', b)} />
-      </Section>
-
-      <Section title="Thông số">
+      <Section title="Thông số" help={'Hiện thành bảng ở trang sản phẩm. Ví dụ:\nChất liệu – Da bò thật nguyên tấm\nBản dây – 3.5 cm\nKhóa – Thép không gỉ'}>
         <PairList
           items={v.specs.map((s) => [s.label, s.value])}
           labels={['Tên thông số', 'Giá trị']}
@@ -100,39 +115,21 @@ export function ProductForm({ id, rev: initialRev, initial, categories, justCrea
         {errPrefix('specs') && <p role="alert" className="text-sm font-medium text-danger">{errPrefix('specs')}</p>}
       </Section>
 
-      <Section title="Màu và size">
-        <div className="flex flex-col gap-2.5">
-          <p className="text-sm font-medium text-ink">Màu sắc</p>
-          {v.colors.map((c, i) => (
-            <div key={i} className="flex flex-wrap items-center gap-2">
-              <input aria-label={`Tên màu ${i + 1}`} value={c.name} onChange={(e) => set('colors', v.colors.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} placeholder="Đen" className={`${inputCls} !w-44`} />
-              <input type="color" aria-label={`Mã màu ${i + 1}`} value={c.hex} onChange={(e) => set('colors', v.colors.map((x, j) => (j === i ? { ...x, hex: e.target.value } : x)))} className="h-11 w-14 cursor-pointer rounded-lg border border-border-strong bg-white p-1" />
-              <button type="button" onClick={() => set('colors', v.colors.filter((_, j) => j !== i))} className="h-11 rounded-md px-2.5 text-xs font-semibold text-danger hover:bg-danger-soft">Xóa</button>
-            </div>
-          ))}
-          <button type="button" onClick={() => set('colors', [...v.colors, { name: '', hex: '#1e1a17' }])} className="h-10 self-start rounded-md border border-border-strong bg-surface px-3 text-xs font-semibold text-ink hover:border-ink">+ Thêm màu</button>
-          {errPrefix('colors') && <p role="alert" className="text-sm font-medium text-danger">{errPrefix('colors')}</p>}
-        </div>
-        <Field label="Size / Chiều dài" hint="Cách nhau bằng dấu phẩy, ví dụ: 105 cm, 110 cm, 115 cm" error={errPrefix('sizes')}>
-          <input
-            defaultValue={v.sizes.join(', ')}
-            onChange={(e) => set('sizes', e.target.value.split(',').map((s) => s.trim()).filter(Boolean))}
-            className={inputCls}
-          />
-        </Field>
+      <Section title="Mô tả" help={'Viết giới thiệu, công dụng, chất liệu, cách dùng.\nDùng H2/H3 cho tiêu đề nhỏ, bấm "+ Ảnh" để chèn ảnh minh họa (ví dụ ảnh cận mặt khóa, ảnh đo size).'}>
+        <RichTextEditor label="Mô tả sản phẩm" allowImages value={v.description} onChange={(b) => set('description', b)} />
       </Section>
 
-      <Section title="Link sàn thương mại">
+      <Section title="Link sàn thương mại" help={'Dán link sản phẩm trên Shopee/TikTok Shop. Nút "Mua" trên web sẽ mở đúng link này.\nĐể trống cả hai thì web hiện nút liên hệ Zalo.'}>
         <Field label="Link Shopee" error={err('shopeeUrl') || linkHints.shopeeUrl}>
           <input type="url" value={v.shopeeUrl} onChange={(e) => set('shopeeUrl', e.target.value)} onBlur={() => checkLink('shopeeUrl', 'shopee')} placeholder="https://shopee.vn/…" className={inputCls} />
         </Field>
         <Field label="Link TikTok Shop" error={err('tiktokUrl') || linkHints.tiktokUrl}>
           <input type="url" value={v.tiktokUrl} onChange={(e) => set('tiktokUrl', e.target.value)} onBlur={() => checkLink('tiktokUrl', 'tiktok')} placeholder="https://vt.tiktok.com/…" className={inputCls} />
         </Field>
-        <p className="text-xs text-ink-3">Nếu để trống cả hai link, trang sản phẩm sẽ hiển thị nút liên hệ Zalo.</p>
+        <p className="text-xs text-ink-3">Nếu để trống cả hai link, trang sản phẩm hiện nút Zalo. Nút này lấy số Hotline hoặc link Zalo ở mục Thông tin shop, nên nhớ điền ở đó.</p>
       </Section>
 
-      <Section title="Trạng thái hiển thị">
+      <Section title="Trạng thái hiển thị" help={'Tắt "Hiển thị" để ẩn sản phẩm khỏi web mà không xoá.\n"Nổi bật": hiện ở trang chủ. "Hàng mới": gắn nhãn Mới.'}>
         <div className="flex flex-col gap-1">
           <Toggle label="Hiển thị trên web" checked={v.visible} onChange={(b) => set('visible', b)} />
           <Toggle label="Nổi bật (hiện ở trang chủ)" checked={v.featured} onChange={(b) => set('featured', b)} />
@@ -140,11 +137,11 @@ export function ProductForm({ id, rev: initialRev, initial, categories, justCrea
         </div>
       </Section>
 
-      <Section title="SEO">
-        <Field label="Tiêu đề SEO" hint={`${v.seoTitle.length}/70 · để trống sẽ dùng tên sản phẩm`} error={err('seoTitle')}>
+      <Section title="Hiện trên Google và khi gửi link (không bắt buộc)" help={'Là dòng chữ khách thấy khi tìm trên Google hoặc khi bạn gửi link qua Zalo/Facebook.\nĐể trống, web tự dùng tên sản phẩm và đoạn đầu phần mô tả.'}>
+        <Field label="Tiêu đề" hint={`${v.seoTitle.length}/70 ký tự · để trống sẽ dùng tên sản phẩm`} error={err('seoTitle')}>
           <input value={v.seoTitle} maxLength={70} onChange={(e) => set('seoTitle', e.target.value)} className={inputCls} />
         </Field>
-        <Field label="Mô tả SEO" hint={`${v.seoDescription.length}/160`} error={err('seoDescription')}>
+        <Field label="Mô tả ngắn" hint={`${v.seoDescription.length}/160 ký tự · để trống sẽ lấy đoạn đầu phần mô tả`} error={err('seoDescription')}>
           <textarea value={v.seoDescription} maxLength={160} onChange={(e) => set('seoDescription', e.target.value)} rows={3} className={textareaCls} />
         </Field>
         <SeoPreview title={v.seoTitle || v.name} description={v.seoDescription} path={`/san-pham/${v.slug || '…'}`} />
@@ -154,10 +151,6 @@ export function ProductForm({ id, rev: initialRev, initial, categories, justCrea
         <p role="status" aria-live="polite" className="mr-auto text-sm font-medium">
           {pending ? (
             <span className="text-ink-2">Đang lưu…</span>
-          ) : state.ok && !dirty ? (
-            <span className="text-success">Đã lưu thành công</span>
-          ) : state.error ? (
-            <span className="text-danger">{state.error}</span>
           ) : dirty ? (
             <span className="text-accent">Có thay đổi chưa lưu</span>
           ) : (

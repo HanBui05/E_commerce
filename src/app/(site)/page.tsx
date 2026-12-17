@@ -79,7 +79,7 @@ export default async function HomePage() {
 
           <div className={`grid grid-cols-1 gap-4 lg:gap-5 ${[2, 4].includes(categories.length) ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
             {categories.map((c, i) => (
-              <Reveal key={c._id} delay={i * 70}>
+              <Reveal key={c._id} delay={i * 110}>
                 <Link
                   href={`/danh-muc/${c.slug}`}
                   className="group relative block overflow-hidden rounded-xl bg-surface-2"
@@ -95,7 +95,7 @@ export default async function HomePage() {
                         className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                       />
                     ) : (
-                      <div className="h-full w-full bg-gradient-to-br from-[#2d2926] to-[#1a1817]" />
+                      <div className="h-full w-full bg-gradient-to-br from-[#5a3a24] to-[#24170f]" />
                     )}
                   </div>
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-transparent transition-opacity duration-300 group-hover:from-ink/85" />
@@ -142,7 +142,7 @@ export default async function HomePage() {
 
           <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10">
             {featured.map((p, i) => (
-              <Reveal key={p._id} delay={(i % 4) * 55}>
+              <Reveal key={p._id} delay={(i % 4) * 90}>
                 <ProductCard
                   product={p}
                   priority={i < 4}
@@ -185,7 +185,7 @@ export default async function HomePage() {
 
             <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
               {STANDARDS.map((item, i) => (
-                <Reveal key={item.step} delay={i * 65}>
+                <Reveal key={item.step} delay={i * 100}>
                   <div className="h-full rounded-xl border border-border bg-white p-5 transition-colors hover:border-border-strong sm:p-6">
                     <span className="inline-block text-xs font-medium text-ink-3 tabular-nums">
                       {item.step}

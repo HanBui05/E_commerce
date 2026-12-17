@@ -13,7 +13,9 @@ export function BuyButtons({ links, sku = '', zaloUrl, hotline, compact }: Props
       <div className={compact ? 'flex gap-2' : 'flex flex-col gap-3 rounded-xl border border-border bg-surface p-4'}>
         {!compact && (
           <p className="text-sm leading-relaxed text-ink-2">
-            Mẫu này đang được tư vấn và đặt hàng trực tiếp. Nhắn Zalo hoặc gọi ngay để được kiểm tra hàng và chọn size.
+            {zaloUrl || tel
+              ? 'Mẫu này đang được tư vấn và đặt hàng trực tiếp. Nhắn Zalo hoặc gọi ngay để được kiểm tra hàng và chọn size.'
+              : 'Shop đang cập nhật kênh đặt hàng cho mẫu này. Bạn quay lại sau ít phút nhé.'}
           </p>
         )}
         {zaloUrl && (

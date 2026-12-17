@@ -8,7 +8,8 @@ import { checkUpload, isLowResolution } from '@/lib/upload-rules'
 import type { ImageInput } from '@/lib/validation'
 import { HotspotPicker } from './HotspotPicker'
 
-type Props = { value: ImageInput[]; onChange: (v: ImageInput[]) => void; multiple?: boolean; label?: string }
+/** hideNote: banners: no per-image note and no "Ảnh bìa" badge. */
+type Props = { value: ImageInput[]; onChange: (v: ImageInput[]) => void; multiple?: boolean; label?: string; hideNote?: boolean }
 
 export async function uploadImage(file: File): Promise<{ assetRef: string; width: number; height: number }> {
   const check = checkUpload(file)
@@ -27,7 +28,7 @@ const dims = (ref: string) => {
   return m ? { w: Number(m[1]), h: Number(m[2]) } : null
 }
 
-export function ImageManager({ value, onChange, multiple = true, label = 'Ảnh' }: Props) {
+export function ImageManager({ value, onChange, multiple = true, label = 'Ảnh', hideNote }: Props) {
   const [progress, setProgress] = useState<string>()
   const [errors, setErrors] = useState<string[]>([])
   const [editing, setEditing] = useState<string>()
@@ -83,17 +84,19 @@ export function ImageManager({ value, onChange, multiple = true, label = 'Ảnh'
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={imageUrl({ asset: { _ref: img.assetRef }, hotspot: img.hotspot }, { width: 160, aspect: 4 / 5 })} alt="" width={64} height={80} className="h-20 w-16 rounded-lg object-cover ring-1 ring-black/5" />
                       <div className="flex min-w-48 flex-1 flex-col gap-2">
-                        {multiple && i === 0 && <span className="self-start rounded-md bg-ink px-2 py-0.5 text-xs font-semibold text-white">Ảnh đại diện</span>}
+                        {multiple && !hideNote && i === 0 && <span className="self-start rounded-md bg-ink px-2 py-0.5 text-xs font-semibold text-white">Ảnh bìa</span>}
                         {(() => {
                           const d = dims(img.assetRef)
                           return d && isLowResolution(d.w, d.h) ? (
                             <span className="text-xs font-medium text-danger">Ảnh nhỏ ({d.w}×{d.h}px), có thể bị mờ. Nên dùng ảnh cạnh dài từ 1200px.</span>
                           ) : null
                         })()}
-                        <label className="flex flex-col gap-1 text-xs text-ink-2">
-                          Mô tả ảnh (alt) – ghi ngắn những gì trong ảnh
-                          <input value={img.alt} onChange={(e) => update(i, { alt: e.target.value })} className="h-10 rounded-lg border border-border-strong bg-white px-3 text-sm text-ink focus:border-ink focus:outline-none" />
-                        </label>
+                        {!hideNote && (
+                          <label className="flex flex-col gap-1 text-xs text-ink-2">
+                            Ghi chú ảnh (không bắt buộc)
+                            <input value={img.alt} onChange={(e) => update(i, { alt: e.target.value })} placeholder="VD: Cận cảnh mặt khóa. Để trống sẽ dùng tên sản phẩm" className="h-10 rounded-lg border border-border-strong bg-white px-3 text-sm text-ink focus:border-ink focus:outline-none" />
+                          </label>
+                        )}
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {multiple && (
@@ -103,7 +106,7 @@ export function ImageManager({ value, onChange, multiple = true, label = 'Ảnh'
                           </>
                         )}
                         <button type="button" onClick={() => setEditing(editing === img.assetRef ? undefined : img.assetRef)} aria-expanded={editing === img.assetRef} className="h-10 rounded-lg border border-border bg-white px-3 text-xs font-semibold text-ink hover:border-ink">
-                          Trọng tâm
+                          Chỉnh khung ảnh
                         </button>
                         <button type="button" onClick={() => onChange(value.filter((_, j) => j !== i))} className="h-10 rounded-lg px-2.5 text-xs font-semibold text-danger hover:bg-danger-soft">
                           Xóa
@@ -119,7 +122,7 @@ export function ImageManager({ value, onChange, multiple = true, label = 'Ảnh'
         </SortableContext>
       </DndContext>
       <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-dashed border-border-strong bg-surface/50 px-4 py-3 text-sm font-medium text-ink-2 transition-colors hover:border-ink hover:bg-white hover:text-ink">
-        {multiple ? '+ Thêm ảnh (JPG, PNG, WebP, tối đa 15MB)' : value.length ? 'Thay ảnh' : '+ Chọn ảnh tải lên'}
+        {multiple ? '+ Thêm ảnh (chọn được nhiều ảnh cùng lúc, mỗi ảnh tối đa 15MB)' : value.length ? 'Thay ảnh' : '+ Chọn ảnh tải lên'}
         <input type="file" accept="image/jpeg,image/png,image/webp" multiple={multiple} className="sr-only" disabled={Boolean(progress)} onChange={(e) => (onFiles(e.target.files), (e.target.value = ''))} />
       </label>
       {progress && <p role="status" className="text-xs font-medium text-ink-2">{progress}</p>}

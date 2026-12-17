@@ -1,4 +1,5 @@
 import 'server-only'
+import { zaloFromPhone } from '@/lib/buy-links'
 import { cacheLife, cacheTag } from 'next/cache'
 import { normalizeSearch } from '@/lib/format'
 import { readClient } from './client'
@@ -9,21 +10,24 @@ import type { AboutPage, Banner, Category, Post, PostCard, Product, ProductCard,
 const CARD = `{
   _id, name, "slug": slug.current, sku, price, compareAtPrice,
   "image": images[0], "image2": images[1], colors, featured, isNew,
-  "categorySlug": category->slug.current
+  "categorySlug": category->slug.current,
+  sizes,
+  "variants": variants[]{ color, size, price, available }
 }`
 
 const POST_CARD = `{ _id, title, "slug": slug.current, excerpt, coverImage, publishedAt }`
 
 export const PRODUCT_BY_SLUG = `*[_type == "product" && visible == true && slug.current == $slug][0]{
-  _id, _updatedAt, name, "slug": slug.current, sku, price, compareAtPrice, colors, sizes, specs,
+  _id, _updatedAt, name, "slug": slug.current, sku, price, compareAtPrice, colors, sizes, "variants": coalesce(variants, []), specs,
   description, images, shopeeUrl, tiktokUrl, featured, isNew, seoTitle, seoDescription,
   "image": images[0],
   "category": category->{ _id, name, "slug": slug.current },
   "categorySlug": category->slug.current
 }`
 
-export const RELATED = `*[_type == "product" && visible == true && category._ref == $categoryId && _id != $productId]
-  | order(featured desc, sortOrder asc, _createdAt desc)[0...$limit]${CARD}`
+// Same category first, then other products, so the section is never empty while the shop has more than one product.
+export const RELATED = `*[_type == "product" && visible == true && _id != $productId]
+  | order((category._ref == $categoryId) desc, featured desc, sortOrder asc, _createdAt desc)[0...$limit]${CARD}`
 
 export const SEARCHABLE_PRODUCTS = `*[_type == "product" && visible == true] | order(_createdAt desc)${CARD}`
 
@@ -153,8 +157,9 @@ export function getBanners(): Promise<Banner[]> {
 }
 
 export async function getSettings(): Promise<SiteSettings> {
-  const s = await fetchTagged<SiteSettings | null>(SETTINGS, {}, ['settings'])
-  return s ?? { shopName: 'Tên shop' }
+  const s = (await fetchTagged<SiteSettings | null>(SETTINGS, {}, ['settings'])) ?? { shopName: 'Elvano' }
+  // No Zalo link typed: the hotline is usually the shop's Zalo number too.
+  return { ...s, zaloUrl: s.zaloUrl || zaloFromPhone(s.hotline) }
 }
 
 export function getAbout(): Promise<AboutPage | null> {

@@ -1,8 +1,11 @@
 // Small form primitives shared by the admin forms.
-export function Field({ label, error, hint, children }: { label: string; error?: string; hint?: string; children: React.ReactNode }) {
+export function Field({ label, error, hint, help, children }: { label: string; error?: string; hint?: React.ReactNode; help?: string; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-1.5 text-sm">
-      <span className="font-medium text-ink">{label}</span>
+      <span className="flex items-center gap-1.5 font-medium text-ink">
+        {label}
+        {help && <HelpTip text={help} />}
+      </span>
       {children}
       {hint && <span className="text-xs text-ink-3">{hint}</span>}
       {error && <span role="alert" className="text-xs font-medium text-danger">{error}</span>}
@@ -16,10 +19,13 @@ export const inputCls =
 export const textareaCls =
   'w-full rounded-lg border border-border-strong bg-white p-3.5 text-sm text-ink placeholder:text-ink-3 transition-colors focus:border-ink focus:outline-none aria-[invalid=true]:border-danger'
 
-export function Section({ title, children }: { title: string; children: React.ReactNode }) {
+export function Section({ title, help, children }: { title: string; help?: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-4 rounded-xl border border-border bg-white p-5 sm:p-6">
-      <h2 className="border-b border-border pb-3 font-display text-base font-semibold text-ink">{title}</h2>
+      <h2 className="flex items-center gap-2 border-b border-border pb-3 font-display text-base font-semibold text-ink">
+        {title}
+        {help && <HelpTip text={help} />}
+      </h2>
       {children}
     </section>
   )
@@ -43,5 +49,26 @@ export function Toggle({ label, checked, onChange }: { label: string; checked: b
       />
       <span>{label}</span>
     </label>
+  )
+}
+
+/** "?" badge; the hint shows on hover, keyboard focus or tap. */
+export function HelpTip({ text }: { text: string }) {
+  return (
+    <span
+      tabIndex={0}
+      aria-label={`Hướng dẫn: ${text}`}
+      // Inside a <label>, a click would otherwise focus the input.
+      onClick={(e) => e.preventDefault()}
+      className="group relative inline-flex h-5 w-5 shrink-0 cursor-help items-center justify-center rounded-full border border-border-strong font-sans text-[11px] font-bold text-ink-3 outline-none hover:border-ink hover:text-ink focus-visible:border-ink focus-visible:text-ink"
+    >
+      ?
+      <span
+        role="tooltip"
+        className="pointer-events-none invisible absolute left-1/2 top-full z-30 mt-2 w-72 max-w-[80vw] -translate-x-1/2 rounded-lg bg-ink px-3 py-2.5 text-left text-xs font-normal leading-relaxed whitespace-pre-line text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus:visible group-focus:opacity-100"
+      >
+        {text}
+      </span>
+    </span>
   )
 }

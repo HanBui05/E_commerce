@@ -10,7 +10,7 @@ import type { FormResult } from './site'
 export async function savePostAction(raw: unknown, opts: { id?: string; rev?: string }): Promise<FormResult & { slug?: string }> {
   await requireAdmin()
   const parsed = postInput.safeParse(raw)
-  if (!parsed.success) return { ok: false, error: 'Kiểm tra lại các ô báo lỗi.', fieldErrors: fieldErrors(parsed.error.issues) }
+  if (!parsed.success) return { ok: false, error: 'Chưa lưu được. Hãy sửa những ô có chữ đỏ rồi bấm Lưu lại.', fieldErrors: fieldErrors(parsed.error.issues) }
   try {
     const r = await savePost(parsed.data, opts)
     revalidatePost(r.slug, r.oldSlug ?? undefined)

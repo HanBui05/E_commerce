@@ -1,3 +1,4 @@
+import { FreshOnVisit } from '@/components/admin/FreshOnVisit'
 import { BannerManager } from '@/components/admin/BannerManager'
 import { fromSanityImage } from '@/lib/admin-forms'
 import { requireAdmin } from '@/lib/auth/require-admin'
@@ -15,11 +16,11 @@ export default async function BannersPage() {
     <>
       <div className="mb-6">
         <h1 className="font-display text-2xl font-semibold tracking-[-0.015em] text-ink">Banner trang chủ</h1>
-        <p className="mt-0.5 text-sm text-ink-2">Quản lý hình ảnh đầu trang cho máy tính và điện thoại.</p>
+        <p className="mt-0.5 text-sm text-ink-2">Ảnh lớn chạy luân phiên ở đầu trang chủ.</p>
       </div>
-      <BannerManager
-        rows={rows.map((r) => ({ _id: r._id, _rev: r._rev, imageDesktop: fromSanityImage(r.imageDesktop), imageMobile: fromSanityImage(r.imageMobile), alt: r.alt ?? '', link: r.link ?? '', visible: r.visible }))}
-      />
+      <FreshOnVisit>
+        <BannerManager images={rows.flatMap((r) => fromSanityImage(r.imageDesktop) ?? [])} />
+      </FreshOnVisit>
     </>
   )
 }

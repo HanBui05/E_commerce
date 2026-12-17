@@ -7,7 +7,7 @@ const required = (label: string, max = 200) => z.string().trim().min(1, `${label
 const unit = z.number().min(0).max(1)
 export const imageInput = z.object({
   assetRef: z.string().min(1),
-  alt: required('Mô tả ảnh (alt)', 200),
+  alt: text(200),
   caption: text(300).optional(),
   hotspot: z.object({ x: unit, y: unit }).optional(),
 })
@@ -24,12 +24,6 @@ const marketplaceUrl = (platform: Marketplace, label: string) =>
     .trim()
     .refine((v) => v === '' || isValidMarketplaceUrl(v, platform), `Link ${label} không hợp lệ (phải là link https của ${label})`)
 
-/** Internal path ("/san-pham") or an https URL; empty means no link. */
-const safeLink = z
-  .string()
-  .trim()
-  .refine((v) => v === '' || (v.startsWith('/') && !v.startsWith('//')) || /^https:\/\//.test(v), 'Link phải bắt đầu bằng / hoặc https://')
-
 export const productInput = z
   .object({
     name: required('Tên sản phẩm'),
@@ -41,9 +35,16 @@ export const productInput = z
     description: richText,
     specs: z.array(z.object({ label: required('Tên thông số', 80), value: required('Giá trị', 200) })).max(30),
     colors: z
-      .array(z.object({ name: required('Tên màu', 50), hex: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Mã màu phải dạng #RRGGBB') }))
+      .array(
+        z.object({
+          name: required('Tên màu', 50),
+          hex: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Mã màu phải dạng #RRGGBB'),
+          imageRef: z.string().optional(),
+        }),
+      )
       .max(20),
     sizes: z.array(required('Size', 30)).max(20),
+    variants: z.array(z.object({ color: text(50), size: text(30), sku: text(60), price: money.optional(), available: z.boolean() })).max(400).optional(),
     images: z.array(imageInput).max(20),
     shopeeUrl: marketplaceUrl('shopee', 'Shopee'),
     tiktokUrl: marketplaceUrl('tiktok', 'TikTok Shop'),
@@ -72,18 +73,8 @@ export const categoryInput = z.object({
 })
 export type CategoryInput = z.infer<typeof categoryInput>
 
-/** An image field whose absence reports `message` instead of zod's generic type error. */
-const requiredImage = (message: string) =>
-  imageInput.optional().refine((v) => v !== undefined, message).transform((v) => v!)
-
-export const bannerInput = z.object({
-  imageDesktop: requiredImage('Cần ảnh cho máy tính'),
-  imageMobile: requiredImage('Cần ảnh cho điện thoại'),
-  alt: required('Mô tả banner', 200),
-  link: safeLink,
-  visible: z.boolean(),
-})
-export type BannerInput = z.infer<typeof bannerInput>
+/** Home page banners: just images, shown in this order, rotating on their own. */
+export const bannerImagesInput = z.array(imageInput).max(10, 'Tối đa 10 ảnh banner')
 
 export const postInput = z
   .object({

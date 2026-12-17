@@ -9,7 +9,7 @@ export function discountPercent(price: number, compareAt?: number | null): numbe
   return Math.round(((compareAt - price) / compareAt) * 100)
 }
 
-function stripDiacritics(input: string): string {
+export function stripDiacritics(input: string): string {
   return input.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')
 }
 

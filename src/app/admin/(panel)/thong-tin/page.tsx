@@ -1,3 +1,4 @@
+import { FreshOnVisit } from '@/components/admin/FreshOnVisit'
 import { SettingsForm } from '@/components/admin/SettingsForm'
 import { fromSanityImage } from '@/lib/admin-forms'
 import { requireAdmin } from '@/lib/auth/require-admin'
@@ -19,20 +20,22 @@ export default async function SettingsPage() {
         <h1 className="font-display text-2xl font-semibold tracking-[-0.015em] text-ink">Thông tin shop</h1>
         <p className="mt-0.5 text-sm text-ink-2">Cập nhật tên thương hiệu, hotline, link gian hàng và bảng hướng dẫn chọn size.</p>
       </div>
-      <SettingsForm
-        initial={{
-          shopName: str('shopName'),
-          logo: fromSanityImage(s.logo),
-          hotline: str('hotline'),
-          zaloUrl: str('zaloUrl'),
-          facebookUrl: str('facebookUrl'),
-          shopeeShopUrl: str('shopeeShopUrl'),
-          tiktokShopUrl: str('tiktokShopUrl'),
-          address: str('address'),
-          email: str('email'),
-          sizeGuide: (s.sizeGuide ?? []).map((r: { waist: string; length: string }) => ({ waist: r.waist, length: r.length })),
-        }}
-      />
+      <FreshOnVisit>
+        <SettingsForm
+          initial={{
+            shopName: str('shopName'),
+            logo: fromSanityImage(s.logo),
+            hotline: str('hotline'),
+            zaloUrl: str('zaloUrl'),
+            facebookUrl: str('facebookUrl'),
+            shopeeShopUrl: str('shopeeShopUrl'),
+            tiktokShopUrl: str('tiktokShopUrl'),
+            address: str('address'),
+            email: str('email'),
+            sizeGuide: (s.sizeGuide ?? []).map((r: { waist: string; length: string }) => ({ waist: r.waist, length: r.length })),
+          }}
+        />
+      </FreshOnVisit>
     </>
   )
 }

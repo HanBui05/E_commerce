@@ -2,7 +2,10 @@ import type { SanityImage } from '@/lib/image'
 
 export type PortableText = Array<{ _type: string; _key: string; [k: string]: unknown }>
 
-export type Color = { name: string; hex: string }
+import type { Variant } from '@/lib/variants'
+
+/** imageRef: product image shown when this color is picked. */
+export type Color = { name: string; hex: string; imageRef?: string }
 
 export type ProductCard = {
   _id: string
@@ -17,6 +20,9 @@ export type ProductCard = {
   featured?: boolean
   isNew?: boolean
   categorySlug?: string
+  /** Only price and availability, for the "from …" price on cards; null when the product has no table. */
+  sizes?: string[] | null
+  variants?: { color?: string; size?: string; price?: number | null; available?: boolean }[] | null
 }
 
 export type Product = ProductCard & {
@@ -25,6 +31,7 @@ export type Product = ProductCard & {
   description?: PortableText
   specs?: { label: string; value: string }[]
   sizes?: string[]
+  variants?: Variant[]
   images: SanityImage[]
   shopeeUrl?: string | null
   tiktokUrl?: string | null
@@ -43,7 +50,7 @@ export type Category = {
 export type Banner = {
   _id: string
   imageDesktop: SanityImage
-  imageMobile: SanityImage
+  imageMobile?: SanityImage | null
   alt: string
   link?: string
 }

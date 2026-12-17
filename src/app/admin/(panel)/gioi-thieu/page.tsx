@@ -1,3 +1,4 @@
+import { FreshOnVisit } from '@/components/admin/FreshOnVisit'
 import { AboutForm } from '@/components/admin/AboutForm'
 import { fromSanityImage } from '@/lib/admin-forms'
 import { requireAdmin } from '@/lib/auth/require-admin'
@@ -18,7 +19,9 @@ export default async function AboutAdminPage() {
         <h1 className="font-display text-2xl font-semibold tracking-[-0.015em] text-ink">Trang giới thiệu</h1>
         <p className="mt-0.5 text-sm text-ink-2">Nội dung câu chuyện thương hiệu và nguồn hàng hiển thị tại /gioi-thieu.</p>
       </div>
-      <AboutForm initial={{ title: a.title ?? 'Về chúng tôi', content: a.content ?? [], image: fromSanityImage(a.image) }} />
+      <FreshOnVisit>
+        <AboutForm initial={{ title: a.title ?? 'Về chúng tôi', content: a.content ?? [], image: fromSanityImage(a.image) }} />
+      </FreshOnVisit>
     </>
   )
 }

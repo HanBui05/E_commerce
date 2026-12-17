@@ -1,10 +1,11 @@
 'use client'
 import Image from '@tiptap/extension-image'
-import { EditorContent, useEditor, useEditorState } from '@tiptap/react'
+import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { imageUrl } from '@/lib/image'
 import { isSafeHref, portableTextToTiptap, tiptapToPortableText, type PortableTextBlock } from '@/lib/richtext/convert'
+import { pastedListsToHtml } from '@/lib/richtext/paste'
 import { uploadImage } from './ImageManager'
 
 // Images are stored by Sanity asset id; the editor derives the preview src from it.
@@ -35,6 +36,7 @@ type Props = { value?: PortableTextBlock[]; onChange: (blocks: PortableTextBlock
 export function RichTextEditor({ value, onChange, allowImages, label }: Props) {
   const fileRef = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState<string>()
+  const editorRef = useRef<Editor | null>(null)
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [
@@ -50,9 +52,23 @@ export function RichTextEditor({ value, onChange, allowImages, label }: Props) {
       ...(allowImages ? [SanityImageNode] : []),
     ],
     content: portableTextToTiptap(value ?? []),
-    editorProps: { attributes: { class: 'prose-admin min-h-48 p-4 focus:outline-none text-sm', 'aria-label': label, role: 'textbox', 'aria-multiline': 'true' } },
+    editorProps: {
+      attributes: { class: 'prose-admin min-h-48 p-4 focus:outline-none text-sm', 'aria-label': label, role: 'textbox', 'aria-multiline': 'true' },
+      // Text copied from chat apps or Notes keeps "- " as plain characters; turn those lines into real lists.
+      handlePaste: (_view, event) => {
+        const data = event.clipboardData
+        if (!data || /<(ul|ol)\b/i.test(data.getData('text/html'))) return false
+        const html = pastedListsToHtml(data.getData('text/plain'))
+        if (!html || !editorRef.current) return false
+        editorRef.current.commands.insertContent(html)
+        return true
+      },
+    },
     onUpdate: ({ editor }) => onChange(tiptapToPortableText(editor.getJSON())),
   })
+  useEffect(() => {
+    editorRef.current = editor
+  }, [editor])
   const state = useEditorState({
     editor,
     selector: ({ editor: e }) =>
@@ -84,9 +100,8 @@ export function RichTextEditor({ value, onChange, allowImages, label }: Props) {
     setUploading('Đang tải ảnh…')
     try {
       const r = await uploadImage(file)
-      const alt = window.prompt('Mô tả ảnh (alt):', '') ?? ''
-      const caption = window.prompt('Chú thích dưới ảnh (có thể để trống):', '') ?? ''
-      editor.chain().focus().insertContent({ type: 'image', attrs: { assetRef: r.assetRef, alt, caption } }).run()
+      const caption = window.prompt('Dòng chữ nhỏ hiện dưới ảnh (không bắt buộc, bấm OK để bỏ qua):', '') ?? ''
+      editor.chain().focus().insertContent({ type: 'image', attrs: { assetRef: r.assetRef, alt: caption, caption } }).run()
       setUploading(undefined)
     } catch (e) {
       setUploading((e as Error).message)

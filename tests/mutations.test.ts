@@ -40,7 +40,7 @@ describe('saveProduct', async () => {
   const { saveProduct } = await import('@/lib/sanity/mutations')
   const { ConflictError } = await import('@/lib/errors')
   const valid = {
-    name: 'Thắt lưng', slug: '', sku: 'TL1', categoryId: 'cat-1', price: 890000, compareAtPrice: null, description: [],
+    name: 'Thắt lưng', slug: '', sku: 'TL-01', categoryId: 'cat-1', price: 890000, compareAtPrice: null, description: [],
     specs: [{ label: 'Bản', value: '3 cm' }], colors: [{ name: 'Đen', hex: '#1e1a17' }], sizes: ['105 cm'],
     images: [{ assetRef: 'image-a-1600x2000-jpg', alt: 'a', hotspot: { x: 0.4, y: 0.6 } }],
     shopeeUrl: '', tiktokUrl: '', visible: true, featured: false, isNew: false, seoTitle: '', seoDescription: '',
@@ -148,4 +148,88 @@ describe('bài blog', async () => {
     expect(await m.setPostVisible('post-1', false, { client })).toEqual({ slug: 'slug-post-1' })
     expect(calls).toContainEqual({ op: 'set', id: 'post-1', args: { visible: false } })
   })
+})
+
+describe('mã sản phẩm tự tạo', async () => {
+  const { saveProduct, makeSku } = await import('@/lib/sanity/mutations')
+  const base = {
+    name: 'Ví', slug: '', sku: '', categoryId: 'cat-1', price: 1, compareAtPrice: null, description: [],
+    specs: [], colors: [], sizes: [], images: [], shopeeUrl: '', tiktokUrl: '',
+    visible: false, featured: false, isNew: false, seoTitle: '', seoDescription: '',
+  }
+  it('gõ tiền tố thì nối số tiếp theo của riêng tiền tố đó', () => {
+    expect(makeSku('SP-TL', [])).toBe('SP-TL-01')
+    expect(makeSku('sp-tl', ['SP-TL-01', 'SP-TL-07', 'SP-VD-20', 'SP-TL-X'])).toBe('SP-TL-08')
+    expect(makeSku('SP-VD-', ['SP-VD-20'])).toBe('SP-VD-21')
+  })
+  it('để trống thì dùng tiền tố SP', () => {
+    expect(makeSku('', ['SP-03', 'SP-TL-09'])).toBe('SP-04')
+  })
+  it('mã đã có số ở cuối thì giữ nguyên', () => {
+    expect(makeSku('TL-KK-01', ['TL-KK-01'])).toBe('TL-KK-01')
+  })
+  it('lưu với mã mới và trả mã về cho form', async () => {
+    const { client, calls } = fakeClient({ fetch: (q) => (q.includes('sku') ? ['SP-TL-04'] : { taken: [], oldSlug: null }) })
+    const r = await saveProduct({ ...base, sku: 'SP-TL' }, {}, { client })
+    expect((calls.find((c) => c.op === 'create')!.args as { sku: string }).sku).toBe('SP-TL-05')
+    expect(r.sku).toBe('SP-TL-05')
+  })
+  it('đã nhập mã thì giữ nguyên', async () => {
+    const { client } = fakeClient({ fetch: (q) => (q.includes('sku') ? ['SP0004'] : { taken: [], oldSlug: null }) })
+    expect((await saveProduct({ ...base, sku: 'TL-KK-01' }, {}, { client })).sku).toBe('TL-KK-01')
+  })
+})
+
+it('ảnh không có ghi chú thì lưu bằng tên sản phẩm', async () => {
+  const { saveProduct } = await import('@/lib/sanity/mutations')
+  const { client, calls } = fakeClient({ fetch: () => ({ taken: [], oldSlug: null }) })
+  await saveProduct({
+    name: 'Thắt lưng khóa kim', slug: '', sku: 'TL-01', categoryId: 'c', price: 1, compareAtPrice: null, description: [],
+    specs: [], colors: [], sizes: [], shopeeUrl: '', tiktokUrl: '', visible: true, featured: false, isNew: false, seoTitle: '', seoDescription: '',
+    images: [{ assetRef: 'image-a-10x10-jpg', alt: '' }, { assetRef: 'image-b-10x10-jpg', alt: 'Mặt khóa' }],
+  }, {}, { client })
+  const doc = calls.find((c) => c.op === 'create')!.args as { images: { alt: string }[] }
+  expect(doc.images.map((i) => i.alt)).toEqual(['Thắt lưng khóa kim', 'Mặt khóa'])
+})
+
+it('màu giữ ảnh và giá riêng, bỏ ảnh không còn trong sản phẩm', async () => {
+  const { saveProduct } = await import('@/lib/sanity/mutations')
+  const { client, calls } = fakeClient({ fetch: () => ({ taken: [], oldSlug: null }) })
+  await saveProduct({
+    name: 'TL', slug: '', sku: 'TL-01', categoryId: 'c', price: 450000, compareAtPrice: null, description: [],
+    specs: [], sizes: ['105 cm'], shopeeUrl: '', tiktokUrl: '', visible: false, featured: false, isNew: false, seoTitle: '', seoDescription: '',
+    images: [{ assetRef: 'image-a-10x10-jpg', alt: '' }],
+    variants: [{ color: 'Nâu', size: '105 cm', sku: '', price: 490000, available: false }, { color: 'Xám', size: '105 cm', sku: 'CU', available: true }],
+    colors: [
+      { name: 'Đen', hex: '#111111', imageRef: 'image-a-10x10-jpg' },
+      { name: 'Nâu', hex: '#6b4426', imageRef: 'image-deleted-10x10-jpg' },
+    ],
+  }, {}, { client })
+  const doc = calls.find((c) => c.op === 'create')!.args as { colors: Record<string, unknown>[]; variants: Record<string, unknown>[] }
+  expect(doc.colors[0]).toMatchObject({ name: 'Đen', imageRef: 'image-a-10x10-jpg' })
+  expect(doc.colors[1]).not.toHaveProperty('imageRef')
+  // Table follows colors × sizes: removed color dropped, typed price/status kept, blank codes filled.
+  expect(doc.variants).toMatchObject([
+    { color: 'Đen', size: '105 cm', sku: 'TL-01-DEN-105', available: true },
+    { color: 'Nâu', size: '105 cm', sku: 'TL-01-NAU-105', price: 490000, available: false },
+  ])
+})
+
+
+it('banner: lưu cả dãy ảnh một lần, đúng thứ tự, thay hết banner cũ', async () => {
+  const { saveBannerImages } = await import('@/lib/sanity/mutations')
+  const { client, calls } = fakeClient({ fetch: () => ['old-1', 'old-2'] })
+  await saveBannerImages(
+    [{ assetRef: 'image-a-10x10-jpg', alt: '', hotspot: { x: 0.3, y: 0.5 } }, { assetRef: 'image-b-10x10-jpg', alt: '' }],
+    { client },
+  )
+  expect(calls.filter((c) => c.op === 'tx.delete').map((c) => c.id)).toEqual(['old-1', 'old-2'])
+  const created = calls.filter((c) => c.op === 'tx.create').map((c) => c.args as Record<string, any>)
+  expect(created.map((d) => [d._type, d.sortOrder, d.visible, d.imageDesktop.asset._ref])).toEqual([
+    ['banner', 0, true, 'image-a-10x10-jpg'],
+    ['banner', 1, true, 'image-b-10x10-jpg'],
+  ])
+  expect(created[0].imageDesktop.hotspot).toEqual({ x: 0.3, y: 0.5 })
+  expect(created[0].alt).toBeTruthy() // screen readers still get a description
+  expect(calls.at(-1)!.op).toBe('tx.commit') // one transaction: never half-saved
 })

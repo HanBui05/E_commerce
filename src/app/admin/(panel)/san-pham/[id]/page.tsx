@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { FreshOnVisit } from '@/components/admin/FreshOnVisit'
 import { notFound } from 'next/navigation'
 import { ProductForm } from '@/components/admin/ProductForm'
 import { productFormValues } from '@/lib/admin-forms'
@@ -19,10 +19,11 @@ export default async function EditProductPage({ params, searchParams }: PageProp
   return (
     <>
       <div className="mb-6">
-        <Link href="/admin" className="text-xs font-medium text-ink-3 hover:text-ink">← Danh sách sản phẩm</Link>
         <h1 className="mt-1 font-display text-2xl font-semibold tracking-[-0.015em] text-ink">{values.name}</h1>
       </div>
-      <ProductForm key={id} id={id} rev={String(doc._rev)} initial={values} categories={categories} justCreated={sp.moi === '1'} />
+      <FreshOnVisit>
+        <ProductForm key={id} id={id} rev={String(doc._rev)} initial={values} categories={categories} justCreated={sp.moi === '1'} />
+      </FreshOnVisit>
     </>
   )
 }

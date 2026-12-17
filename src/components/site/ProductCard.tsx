@@ -1,12 +1,14 @@
 import Link from 'next/link'
 import type { ProductCard as Card } from '@/lib/sanity/types'
 import { ArrowRightIcon } from './Icons'
+import { priceRange } from '@/lib/variants'
 import { Price } from './Price'
 import { SanityImg } from './SanityImg'
 
 type Props = { product: Card; sizes: string; priority?: boolean; large?: boolean }
 
 export function ProductCard({ product, sizes, priority, large }: Props) {
+  const range = priceRange(product.price, product.variants ?? [])
   return (
     <Link href={`/san-pham/${product.slug}`} className="group flex h-full flex-col">
       <div className="relative overflow-hidden rounded-xl bg-surface-2 ring-1 ring-inset ring-black/[0.04]">
@@ -82,7 +84,7 @@ export function ProductCard({ product, sizes, priority, large }: Props) {
         </h3>
 
         <div className="mt-auto pt-2">
-          <Price price={product.price} compareAt={product.compareAtPrice} />
+          <Price price={range.min} compareAt={product.compareAtPrice} from={range.min !== range.max} />
         </div>
       </div>
     </Link>

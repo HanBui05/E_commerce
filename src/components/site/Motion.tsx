@@ -14,7 +14,7 @@ type RevealProps = {
  * off-screen get hidden after hydration, then settle in when scrolled into view.
  * Reduced-motion users see content immediately via CSS media query in globals.css.
  */
-export function Reveal({ children, className = '', delay = 0, y = 14 }: RevealProps) {
+export function Reveal({ children, className = '', delay = 0, y = 22 }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<'static' | 'hidden' | 'shown'>('static')
 
@@ -47,7 +47,7 @@ export function Reveal({ children, className = '', delay = 0, y = 14 }: RevealPr
       : {
           opacity: state === 'shown' ? 1 : 0,
           transform: state === 'shown' ? 'none' : `translate3d(0, ${y}px, 0)`,
-          transition: `opacity 520ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms, transform 600ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`,
+          transition: `opacity 850ms cubic-bezier(0.25, 0.1, 0.25, 1) ${delay}ms, transform 950ms cubic-bezier(0.22, 0.61, 0.36, 1) ${delay}ms`,
           willChange: state === 'hidden' ? 'opacity, transform' : 'auto',
         }
 

@@ -1,4 +1,5 @@
 'use client'
+import { SaveToast } from './SaveToast'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { savePostAction } from '@/app/admin/(panel)/actions/posts'
@@ -52,7 +53,7 @@ export function PostForm({ id, rev, initial, products, justCreated }: { id?: str
         <Field label="Tiêu đề *" error={save.err('title')}>
           <input value={v.title} onChange={(e) => set('title', e.target.value)} className={inputCls} />
         </Field>
-        <Field label="Đường dẫn (slug)" hint="Để trống sẽ tự tạo từ tiêu đề." error={save.err('slug')}>
+        <Field label="Đường dẫn trên web" hint="Phần cuối của link bài viết. Để trống, web tự tạo từ tiêu đề." error={save.err('slug')}>
           <input value={v.slug} onChange={(e) => set('slug', e.target.value)} className={inputCls} />
         </Field>
         <Field label={`Tóm tắt (${v.excerpt.length}/200)`} hint="Hiện ở danh sách bài và khi chia sẻ." error={save.err('excerpt')}>
@@ -106,18 +107,19 @@ export function PostForm({ id, rev, initial, products, justCreated }: { id?: str
         <Toggle label="Hiển thị trên web" checked={v.visible} onChange={(b) => set('visible', b)} />
       </Section>
 
-      <Section title="SEO">
-        <Field label={`Tiêu đề SEO (${v.seoTitle.length}/70)`} hint="Để trống sẽ dùng tiêu đề bài." error={save.err('seoTitle')}>
+      <Section title="Hiện trên Google và khi gửi link (không bắt buộc)">
+        <Field label={`Tiêu đề (${v.seoTitle.length}/70 ký tự)`} hint="Để trống sẽ dùng tiêu đề bài." error={save.err('seoTitle')}>
           <input value={v.seoTitle} maxLength={70} onChange={(e) => set('seoTitle', e.target.value)} className={inputCls} />
         </Field>
-        <Field label={`Mô tả SEO (${v.seoDescription.length}/160)`} hint="Để trống sẽ dùng tóm tắt." error={save.err('seoDescription')}>
+        <Field label={`Mô tả ngắn (${v.seoDescription.length}/160 ký tự)`} hint="Để trống sẽ dùng tóm tắt." error={save.err('seoDescription')}>
           <textarea value={v.seoDescription} maxLength={160} rows={2} onChange={(e) => set('seoDescription', e.target.value)} className={textareaCls} />
         </Field>
         <SeoPreview title={v.seoTitle || v.title} description={v.seoDescription || v.excerpt} path={`/blog/${v.slug || '…'}`} />
       </Section>
 
       <div className="fixed inset-x-0 bottom-0 z-10 flex items-center justify-end gap-3 border-t border-border bg-white/95 px-5 py-3 shadow-[0_-6px_20px_-14px_rgb(18_19_22/0.16)] backdrop-blur-md md:left-64">
-        <span role="status" className="mr-auto text-sm font-medium text-ink-2">{save.message}</span>
+        <span role="status" className="mr-auto text-sm font-medium text-ink-2">{save.pending ? 'Đang lưu…' : ''}</span>
+        <SaveToast result={save.result} />
         {id && v.visible && v.slug && (
           <a href={`/blog/${v.slug}`} target="_blank" rel="noreferrer" className="btn btn-secondary h-10 min-h-10 px-4 text-sm">
             Xem trên web ↗

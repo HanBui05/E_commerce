@@ -30,7 +30,7 @@ export async function deleteProductAction(id: string, slug: string): Promise<Act
   }
 }
 
-export type SaveState = { ok?: boolean; error?: string; fieldErrors?: Record<string, string>; rev?: string; slug?: string; savedAt?: number }
+export type SaveState = { ok?: boolean; error?: string; fieldErrors?: Record<string, string>; rev?: string; slug?: string; sku?: string; savedAt?: number }
 
 export async function saveProductAction(_prev: SaveState, formData: FormData): Promise<SaveState> {
   await requireAdmin()
@@ -40,10 +40,10 @@ export async function saveProductAction(_prev: SaveState, formData: FormData): P
   try {
     raw = JSON.parse(String(formData.get('payload') ?? ''))
   } catch {
-    return { ok: false, error: 'Dữ liệu gửi lên không hợp lệ.' }
+    return { ok: false, error: 'Có lỗi khi gửi. Hãy tải lại trang rồi thử lại.' }
   }
   const parsed = productInput.safeParse(raw)
-  if (!parsed.success) return { ok: false, error: 'Kiểm tra lại các ô báo lỗi.', fieldErrors: fieldErrors(parsed.error.issues) }
+  if (!parsed.success) return { ok: false, error: 'Chưa lưu được. Hãy sửa những ô có chữ đỏ rồi bấm Lưu lại.', fieldErrors: fieldErrors(parsed.error.issues) }
 
   let result
   try {
@@ -54,5 +54,5 @@ export async function saveProductAction(_prev: SaveState, formData: FormData): P
   revalidateProduct(result.slug, result.oldSlug ?? undefined)
   revalidateTags('posts')
   if (!id) redirect(`/admin/san-pham/${result.id}?moi=1`)
-  return { ok: true, rev: result.rev, slug: result.slug, savedAt: Date.now() }
+  return { ok: true, rev: result.rev, slug: result.slug, sku: result.sku, savedAt: Date.now() }
 }

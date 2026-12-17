@@ -1,4 +1,5 @@
 'use client'
+import { SaveToast } from './SaveToast'
 import { useState } from 'react'
 import { saveAboutAction } from '@/app/admin/(panel)/actions/site'
 import type { AboutInput } from '@/lib/validation'
@@ -24,7 +25,8 @@ export function AboutForm({ initial }: { initial: AboutInput }) {
         <RichTextEditor label="Nội dung trang giới thiệu" allowImages value={v.content} onChange={(content) => set({ content })} />
       </Section>
       <div className="flex items-center justify-end gap-3">
-        <span role="status" className="text-sm font-medium text-ink-2">{save.message}</span>
+        <span role="status" className="text-sm font-medium text-ink-2">{save.pending ? 'Đang lưu…' : ''}</span>
+        <SaveToast result={save.result} />
         <button type="button" disabled={save.pending} onClick={() => save.run(() => saveAboutAction(v), () => setDirty(false))} className="btn btn-primary h-11 px-6 text-sm">
           {save.pending ? 'Đang lưu…' : 'Lưu trang giới thiệu'}
         </button>

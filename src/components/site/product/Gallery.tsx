@@ -3,13 +3,31 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SanityImage } from '@/lib/image'
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, ZoomInIcon } from '../Icons'
 import { SanityImg } from '../SanityImg'
+import { useVariant } from './VariantContext'
 
 export function Gallery({ images, name }: { images: SanityImage[]; name: string }) {
   const [active, setActive] = useState(0)
   const [lightbox, setLightbox] = useState(false)
   const touchStartX = useRef<number | null>(null)
+  const { color } = useVariant()
+  const [shownColor, setShownColor] = useState(color)
+  // Picking a color jumps to that color's photo (state update during render, no effect).
+  if (color !== shownColor) {
+    setShownColor(color)
+    const i = images.findIndex((img) => img.asset._ref === color?.imageRef)
+    if (i >= 0) setActive(i)
+  }
+  // The photo shown before the current one stays underneath while the new one loads and fades in,
+  // so switching never flashes an empty frame.
+  const [lastActive, setLastActive] = useState(active)
+  const [under, setUnder] = useState<number | null>(null)
+  if (lastActive !== active) {
+    setUnder(lastActive)
+    setLastActive(active)
+  }
   const total = images.length
   const current = images[active]
+  const below = under !== null && under !== active ? images[under] : undefined
 
   const next = useCallback(() => {
     if (total > 1) setActive((i) => (i + 1) % total)
@@ -86,12 +104,22 @@ export function Gallery({ images, name }: { images: SanityImage[]; name: string 
           onTouchStart={onTouchStart}
           onTouchEnd={onTouchEnd}
         >
+          {below && (
+            <SanityImg
+              image={below}
+              aspect={4 / 5}
+              width={1600}
+              sizes="(min-width: 1024px) 55vw, 100vw"
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          )}
           {current ? (
             <button
               type="button"
               onClick={() => setLightbox(true)}
               aria-label={`Phóng to ảnh ${active + 1} của ${name}`}
-              className="block w-full cursor-zoom-in text-left"
+              className="relative block w-full cursor-zoom-in text-left"
             >
               <SanityImg
                 key={active}
@@ -101,7 +129,7 @@ export function Gallery({ images, name }: { images: SanityImage[]; name: string 
                 sizes="(min-width: 1024px) 55vw, 100vw"
                 priority={active === 0}
                 alt={current.alt || name}
-                className="animate-fade-in h-auto w-full object-cover"
+                className="animate-photo-in h-auto w-full object-cover"
               />
             </button>
           ) : (

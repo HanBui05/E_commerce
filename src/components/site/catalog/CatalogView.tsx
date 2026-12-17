@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { getCategories, getProducts } from '@/lib/sanity/queries'
-import type { Color } from '@/lib/sanity/types'
+import { applyFilters, facetCounts, parseFilters } from '@/lib/catalog-filter'
 import { parseCatalogParams } from '@/lib/search-params'
 import { Filters } from './Filters'
 import { Pagination } from './Pagination'
@@ -13,17 +13,14 @@ const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v
 export async function CatalogView({ searchParams, basePath, category }: { searchParams: Promise<Raw>; basePath: string; category?: string }) {
   const sp = await searchParams
   const parsed = parseCatalogParams(sp)
-  const [all, filtered, categories] = await Promise.all([
-    getProducts({ category }),
-    getProducts({ ...parsed, category }),
-    getCategories(),
-  ])
-  const colors = uniqueColors(all.flatMap((p) => p.colors ?? []))
+  const filters = parseFilters(sp)
+  // shortcut: filters in memory over every product of the category; move to GROQ past ~500 products.
+  const [all, categories] = await Promise.all([getProducts({ category, sort: parsed.sort }), getCategories()])
+  const filtered = applyFilters(all, filters)
   const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE))
   const page = Math.min(parsed.page, totalPages)
-  // shortcut: paginates in memory after fetching every match; move to GROQ slicing past ~500 products.
   const items = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE)
-  const current = { gia: first(sp.gia), mau: first(sp.mau), sap_xep: first(sp.sap_xep) }
+  const current = { mau: filters.mau.join(',') || undefined, gia: filters.gia, size: filters.size.join(',') || undefined, sap_xep: first(sp.sap_xep) }
 
   return (
     <>
@@ -31,18 +28,21 @@ export async function CatalogView({ searchParams, basePath, category }: { search
         basePath={basePath}
         categories={categories}
         activeCategory={category}
-        colors={colors}
+        facets={facetCounts(all, filters)}
         current={current}
         totalCount={filtered.length}
       />
 
       {items.length > 0 ? (
-        <ProductGrid products={items} />
+        // Keyed by the filters so a new result set fades in instead of swapping abruptly.
+        <div key={JSON.stringify([current, page])} className="animate-photo-in">
+          <ProductGrid products={items} />
+        </div>
       ) : (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-surface px-6 py-16 text-center">
           <p className="font-display text-lg font-semibold text-ink">Không tìm thấy sản phẩm phù hợp</p>
           <p className="mt-1.5 max-w-md text-sm text-ink-2">
-            Hãy thử mở rộng khoảng giá hoặc chọn màu khác để xem thêm các mẫu hiện có.
+            Thử bỏ bớt một bộ lọc hoặc chọn màu, khoảng giá khác.
           </p>
           <Link href={basePath} className="btn btn-primary mt-6 h-11 px-5 text-sm">
             Xóa bộ lọc
@@ -72,8 +72,3 @@ export function CatalogSkeleton() {
   )
 }
 
-function uniqueColors(colors: Color[]): Color[] {
-  const seen = new Map<string, Color>()
-  for (const c of colors) if (!seen.has(c.hex.toUpperCase())) seen.set(c.hex.toUpperCase(), { ...c, hex: c.hex.toUpperCase() })
-  return [...seen.values()]
-}

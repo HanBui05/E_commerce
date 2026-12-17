@@ -17,3 +17,15 @@ describe('buyLinks', () => {
     ])
   })
 })
+
+describe('zaloFromPhone', async () => {
+  const { zaloFromPhone } = await import('@/lib/buy-links')
+  it('số điện thoại Việt Nam thành link Zalo', () => {
+    expect(zaloFromPhone('0901 234 567')).toBe('https://zalo.me/0901234567')
+    expect(zaloFromPhone('+84 901.234.567')).toBe('https://zalo.me/0901234567')
+  })
+  it('trống hoặc không phải số di động thì bỏ qua', () => {
+    expect(zaloFromPhone(undefined)).toBeUndefined()
+    expect(zaloFromPhone('1900 1234')).toBeUndefined()
+  })
+})

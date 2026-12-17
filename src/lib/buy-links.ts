@@ -8,3 +8,9 @@ export function buyLinks(p: { shopeeUrl?: string | null; tiktokUrl?: string | nu
   if (p.tiktokUrl && isValidMarketplaceUrl(p.tiktokUrl, 'tiktok')) links.push({ platform: 'tiktok', url: p.tiktokUrl, label: 'Mua trên TikTok Shop' })
   return links
 }
+
+/** "0901 234 567" or "+84 901…" -> https://zalo.me/0901234567; Zalo accounts are tied to mobile numbers. */
+export function zaloFromPhone(phone?: string | null) {
+  const d = (phone ?? '').replace(/\D/g, '').replace(/^84/, '0')
+  return /^0[35789]\d{8}$/.test(d) ? `https://zalo.me/${d}` : undefined
+}

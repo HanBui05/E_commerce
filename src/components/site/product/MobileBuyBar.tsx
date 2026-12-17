@@ -1,12 +1,14 @@
 'use client'
 import { useEffect, useState } from 'react'
 import type { BuyLink } from '@/lib/buy-links'
-import { formatVnd } from '@/lib/format'
+import { RollingPrice } from '../RollingPrice'
 import { BuyButtons } from './BuyButtons'
+import { useVariant } from './VariantContext'
 
 type Props = { links: BuyLink[]; price: number; sku?: string; zaloUrl?: string; hotline?: string }
 
-export function MobileBuyBar({ price, ...rest }: Props) {
+export function MobileBuyBar({ price: basePrice, ...rest }: Props) {
+  const price = useVariant().variant?.price ?? basePrice
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
@@ -33,7 +35,7 @@ export function MobileBuyBar({ price, ...rest }: Props) {
       <div className="mx-auto flex max-w-xl items-center gap-3">
         <div className="shrink-0">
           <p className="text-xs text-ink-3">Giá tham khảo</p>
-          <p className="text-sm font-semibold text-ink tabular-nums">{formatVnd(price)}</p>
+          <p className="text-sm font-semibold text-ink tabular-nums"><RollingPrice value={price} /></p>
         </div>
         <div className="flex-1">
           <BuyButtons {...rest} compact />

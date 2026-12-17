@@ -4,6 +4,8 @@ const HOSTS: Record<string, Marketplace> = {
   'shopee.vn': 'shopee',
   's.shopee.vn': 'shopee',
   'shope.ee': 'shopee',
+  'shp.ee': 'shopee', // share links from the Shopee app
+  'vn.shp.ee': 'shopee',
   'tiktok.com': 'tiktok',
   'www.tiktok.com': 'tiktok',
   'vt.tiktok.com': 'tiktok',

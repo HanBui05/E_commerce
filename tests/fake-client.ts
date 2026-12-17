@@ -29,6 +29,7 @@ export function fakeClient(opts: { fetch?: (q: string, p: Record<string, unknown
         return t
       },
       delete: (id: string) => (ops.push({ op: 'tx.delete', id }), t),
+      create: (doc: Record<string, unknown>) => (ops.push({ op: 'tx.create', args: doc }), t),
       commit: async () => {
         calls.push(...ops, { op: 'tx.commit' })
         return {}

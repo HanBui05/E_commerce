@@ -1,4 +1,5 @@
 'use client'
+import { SaveToast } from './SaveToast'
 import { useState } from 'react'
 import { saveSettingsAction } from '@/app/admin/(panel)/actions/site'
 import type { SettingsInput } from '@/lib/validation'
@@ -53,7 +54,8 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
         </div>
       </Section>
       <div className="flex items-center justify-end gap-3">
-        <span role="status" className="text-sm font-medium text-ink-2">{save.message}</span>
+        <span role="status" className="text-sm font-medium text-ink-2">{save.pending ? 'Đang lưu…' : ''}</span>
+        <SaveToast result={save.result} />
         <button type="button" disabled={save.pending} onClick={() => save.run(() => saveSettingsAction(v), () => setDirty(false))} className="btn btn-primary h-11 px-6 text-sm">
           {save.pending ? 'Đang lưu…' : 'Lưu cài đặt'}
         </button>

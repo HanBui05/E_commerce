@@ -1,3 +1,4 @@
+import { parse } from 'groq-js'
 import { describe, expect, it } from 'vitest'
 import {
   POST_BY_SLUG,
@@ -39,6 +40,12 @@ describe('truy vấn cố định chỉ lấy dữ liệu đang hiển thị', (
     ['POST_BY_SLUG', POST_BY_SLUG],
     ['SEARCHABLE_PRODUCTS', SEARCHABLE_PRODUCTS],
   ])('%s', (_, q) => expect(q).toContain('visible == true'))
+  it.each([
+    ['PRODUCT_BY_SLUG', PRODUCT_BY_SLUG],
+    ['RELATED', RELATED],
+    ['POST_BY_SLUG', POST_BY_SLUG],
+    ['SEARCHABLE_PRODUCTS', SEARCHABLE_PRODUCTS],
+  ])('%s đúng cú pháp GROQ', (_, q) => expect(() => parse(q, { params: { limit: 4, slug: 's', productId: 'p', categoryId: 'c' } })).not.toThrow())
   it('sản phẩm liên quan trong bài blog lọc sản phẩm ẩn', () => {
     expect(POST_BY_SLUG).toContain("relatedProducts[@->visible == true]->")
   })

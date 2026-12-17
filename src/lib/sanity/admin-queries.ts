@@ -35,8 +35,7 @@ export function getAdminCategories() {
 }
 
 export function getAdminBanners() {
-  return readClient().fetch<{ _id: string; _rev: string; imageDesktop?: SanityImage; imageMobile?: SanityImage; alt: string; link?: string; visible: boolean }[]>(
-    `*[_type == "banner"] | order(sortOrder asc){ _id, _rev, imageDesktop, imageMobile, alt, link, "visible": coalesce(visible, true) }`,
+  return readClient().fetch<{ imageDesktop?: SanityImage }[]>(`*[_type == "banner"] | order(sortOrder asc){ imageDesktop }`,
   )
 }
 

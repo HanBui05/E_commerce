@@ -12,7 +12,7 @@ export function HotspotPicker({ assetRef, value = { x: 0.5, y: 0.5 }, onChange }
   return (
     <div className="flex flex-wrap gap-4 rounded-lg border border-border bg-white p-3.5">
       <div>
-        <p className="mb-1.5 text-xs text-ink-2">Bấm vào ảnh để đặt điểm trọng tâm (dùng phím mũi tên khi đang chọn ảnh)</p>
+        <p className="mb-1.5 text-xs text-ink-2">Web sẽ cắt bớt mép ảnh cho vừa khung. Bấm vào phần quan trọng nhất (ví dụ mặt khóa) để phần đó luôn được giữ lại.</p>
         <button
           type="button"
           aria-label={`Điểm trọng tâm: ngang ${Math.round(value.x * 100)}%, dọc ${Math.round(value.y * 100)}%`}
@@ -40,7 +40,7 @@ export function HotspotPicker({ assetRef, value = { x: 0.5, y: 0.5 }, onChange }
         </button>
       </div>
       <div>
-        <p className="mb-1.5 text-xs text-ink-2">Xem trước khung 4:5</p>
+        <p className="mb-1.5 text-xs text-ink-2">Ảnh sẽ hiện trên web như thế này</p>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={imageUrl({ ...img, hotspot: value }, { width: 200, aspect: 4 / 5 })} alt="" width={160} height={200} className="block w-40 rounded-lg ring-1 ring-black/10" />
       </div>

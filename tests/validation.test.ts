@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bannerInput, categoryInput, postInput, productInput, settingsInput } from '@/lib/validation'
+import { bannerImagesInput, categoryInput, postInput, productInput, settingsInput } from '@/lib/validation'
 
 const image = { assetRef: 'image-a-1600x2000-jpg', alt: 'Thắt lưng đen', hotspot: { x: 0.5, y: 0.4 } }
 
@@ -73,8 +73,8 @@ describe('productInput', () => {
   it('hotspot nằm trong khoảng 0–1', () => {
     expect(productInput.safeParse({ ...validProduct, images: [{ ...image, hotspot: { x: 1.2, y: 0 } }] }).success).toBe(false)
   })
-  it('ảnh phải có alt', () => {
-    expect(productInput.safeParse({ ...validProduct, images: [{ ...image, alt: '' }] }).success).toBe(false)
+  it('ghi chú ảnh không bắt buộc', () => {
+    expect(productInput.safeParse({ ...validProduct, images: [{ ...image, alt: '' }] }).success).toBe(true)
   })
 })
 
@@ -99,13 +99,6 @@ describe('các schema khác', () => {
     expect(categoryInput.safeParse({ name: '', slug: '', description: '', visible: true }).success).toBe(false)
     expect(categoryInput.safeParse({ name: 'Ví da', slug: 'vi-da', description: '', visible: true }).success).toBe(true)
   })
-  it('banner cần cả ảnh máy tính và điện thoại', () => {
-    expect(bannerInput.safeParse({ imageDesktop: image, imageMobile: undefined, alt: 'x', link: '', visible: true }).success).toBe(false)
-    expect(bannerInput.safeParse({ imageDesktop: image, imageMobile: image, alt: 'x', link: '/san-pham', visible: true }).success).toBe(true)
-  })
-  it('link banner chỉ nhận đường dẫn nội bộ hoặc https', () => {
-    expect(bannerInput.safeParse({ imageDesktop: image, imageMobile: image, alt: 'x', link: 'javascript:alert(1)', visible: true }).success).toBe(false)
-  })
   it('bảng size: chiều dài không rỗng', () => {
     const base = { shopName: 'Shop', hotline: '0900000000', zaloUrl: '', facebookUrl: '', shopeeShopUrl: '', tiktokShopUrl: '', address: '', email: '' }
     expect(settingsInput.safeParse({ ...base, sizeGuide: [{ waist: '70–80 cm', length: '' }] }).success).toBe(false)
@@ -113,10 +106,11 @@ describe('các schema khác', () => {
   })
 })
 
-describe('bannerInput', () => {
-  it('báo lỗi tiếng Việt khi thiếu ảnh', () => {
-    const r = bannerInput.safeParse({ alt: 'x', link: '', visible: true })
-    expect(r.success).toBe(false)
-    expect(r.error!.issues.map((i) => i.message)).toEqual(['Cần ảnh cho máy tính', 'Cần ảnh cho điện thoại'])
+describe('bannerImagesInput', () => {
+  it('chỉ cần ảnh, không cần chữ hay link; tối đa 10 ảnh', () => {
+    expect(bannerImagesInput.safeParse([]).success).toBe(true)
+    expect(bannerImagesInput.safeParse([image, image]).success).toBe(true)
+    const r = bannerImagesInput.safeParse(Array(11).fill(image))
+    expect(r.error!.issues[0].message).toBe('Tối đa 10 ảnh banner')
   })
 })

@@ -1,8 +1,9 @@
 import 'server-only'
+import { fillVariantSkus, syncVariants } from '@/lib/variants'
 import type { SanityClient } from '@sanity/client'
 import { ConflictError, ValidationError } from '@/lib/errors'
 import { slugify, uniqueSlug } from '@/lib/format'
-import type { AboutInput, BannerInput, CategoryInput, ImageInput, PostInput, ProductInput, SettingsInput } from '@/lib/validation'
+import type { AboutInput, CategoryInput, ImageInput, PostInput, ProductInput, SettingsInput } from '@/lib/validation'
 import { writeClient } from './client'
 
 export type Deps = { client?: SanityClient }
@@ -34,12 +35,13 @@ const newKey = () => crypto.randomUUID().replace(/-/g, '').slice(0, 12)
 const withKeys = <T extends object>(items: T[]) => items.map((it) => ({ _key: newKey(), ...it }))
 const ref = (id: string) => ({ _type: 'reference' as const, _ref: id })
 
-export function toSanityImage(img: ImageInput) {
+/** fallbackAlt fills the image description when the admin left it blank. */
+export function toSanityImage(img: ImageInput, fallbackAlt = '') {
   return {
     _type: 'image' as const,
     _key: newKey(),
     asset: ref(img.assetRef),
-    alt: img.alt,
+    alt: img.alt || fallbackAlt,
     ...(img.caption ? { caption: img.caption } : {}),
     ...(img.hotspot ? { hotspot: img.hotspot } : {}),
   }
@@ -76,23 +78,44 @@ async function writeDoc(client: SanityClient, type: string, doc: Record<string, 
   }
 }
 
-export type SaveResult = { id: string; rev: string; slug: string; oldSlug: string | null }
+export type SaveResult = { id: string; rev: string; slug: string; oldSlug: string | null; sku?: string }
+
+/** "SP-TL" -> next free "SP-TL-NN"; empty -> "SP-NN"; a code already ending in "-<number>" is kept. */
+export function makeSku(typed: string, existing: string[]) {
+  const t = typed.trim().toUpperCase().replace(/-+$/, '')
+  if (/-\d+$/.test(t)) return typed.trim()
+  const prefix = (t || 'SP') + '-'
+  const nums = existing.map((s) => s.toUpperCase()).filter((s) => s.startsWith(prefix) && /^\d+$/.test(s.slice(prefix.length)))
+  const max = Math.max(0, ...nums.map((s) => Number(s.slice(prefix.length))))
+  return prefix + String(max + 1).padStart(2, '0')
+}
 
 export async function saveProduct(input: ProductInput, opts: { id?: string; rev?: string }, deps?: Deps): Promise<SaveResult> {
   if (input.visible && input.images.length === 0) throw new ValidationError('Cần ít nhất 1 ảnh để hiển thị sản phẩm')
   const client = db(deps)
   const { slug, oldSlug } = await resolveSlug(client, 'product', input.slug, input.name, opts.id)
+  // shortcut: two saves at the same instant could get the same code; fine for a single admin.
+  const sku = /-\d+$/.test(input.sku.trim())
+    ? input.sku.trim()
+    : makeSku(input.sku, (await client.fetch<string[]>(`*[_type == "product" && _id != $id && defined(sku)].sku`, { id: opts.id ?? '' })) ?? [])
   const doc = {
     name: input.name,
     slug: { _type: 'slug', current: slug },
-    sku: input.sku,
+    sku,
     category: ref(input.categoryId),
     price: input.price,
     description: input.description,
     specs: withKeys(input.specs),
-    colors: withKeys(input.colors.map((c) => ({ ...c, hex: c.hex.toUpperCase() }))),
+    colors: withKeys(
+      input.colors.map((c) => ({
+        name: c.name,
+        hex: c.hex.toUpperCase(),
+        ...(c.imageRef && input.images.some((i) => i.assetRef === c.imageRef) ? { imageRef: c.imageRef } : {}),
+      })),
+    ),
     sizes: input.sizes,
-    images: input.images.map(toSanityImage),
+    variants: withKeys(fillVariantSkus(sku, syncVariants(input.colors.map((c) => c.name), input.sizes, input.variants ?? []))),
+    images: input.images.map((img) => toSanityImage(img, input.name)),
     shopeeUrl: input.shopeeUrl,
     tiktokUrl: input.tiktokUrl,
     visible: input.visible,
@@ -103,7 +126,7 @@ export async function saveProduct(input: ProductInput, opts: { id?: string; rev?
     ...(input.compareAtPrice != null ? { compareAtPrice: input.compareAtPrice } : {}),
   }
   const { id, rev } = await writeDoc(client, 'product', doc, input.compareAtPrice == null ? ['compareAtPrice'] : [], opts)
-  return { id, rev, slug, oldSlug }
+  return { id, rev, slug, oldSlug, sku }
 }
 
 // ---- categories, banners, singletons ----------------------------------------
@@ -116,7 +139,7 @@ export async function saveCategory(input: CategoryInput, opts: { id?: string; re
     slug: { _type: 'slug', current: slug },
     description: input.description,
     visible: input.visible,
-    ...(input.image ? { image: toSanityImage(input.image) } : {}),
+    ...(input.image ? { image: toSanityImage(input.image, input.name) } : {}),
   }
   const { id, rev } = await writeDoc(client, 'category', doc, input.image ? [] : ['image'], opts)
   return { id, rev, slug, oldSlug }
@@ -129,19 +152,16 @@ export async function deleteCategory(id: string, deps?: Deps): Promise<void> {
   await client.delete(id)
 }
 
-export async function saveBanner(input: BannerInput, opts: { id?: string; rev?: string }, deps?: Deps): Promise<{ id: string; rev: string }> {
-  const doc = {
-    imageDesktop: toSanityImage(input.imageDesktop),
-    imageMobile: toSanityImage(input.imageMobile),
-    alt: input.alt,
-    link: input.link,
-    visible: input.visible,
-  }
-  return writeDoc(db(deps), 'banner', doc, [], opts)
-}
-
-export async function deleteBanner(id: string, deps?: Deps): Promise<void> {
-  await db(deps).delete(id)
+/** Replaces every home banner with these images, in order, in one transaction. */
+export async function saveBannerImages(images: ImageInput[], deps?: Deps): Promise<void> {
+  const client = db(deps)
+  const old = await client.fetch<string[]>('*[_type == "banner"]._id')
+  const tx = client.transaction()
+  for (const id of old ?? []) tx.delete(id)
+  images.forEach((img, i) =>
+    tx.create({ _type: 'banner', imageDesktop: toSanityImage(img, `Banner trang chủ ${i + 1}`), alt: img.alt || `Banner trang chủ ${i + 1}`, visible: true, sortOrder: i }),
+  )
+  await tx.commit()
 }
 
 /** Writes sortOrder = position in `ids`, all in one transaction. */
@@ -158,7 +178,7 @@ export async function saveSettings(input: SettingsInput, deps?: Deps): Promise<v
     _type: 'siteSettings',
     ...rest,
     sizeGuide: withKeys(sizeGuide),
-    ...(logo ? { logo: toSanityImage(logo) } : {}),
+    ...(logo ? { logo: toSanityImage(logo, input.shopName) } : {}),
   })
 }
 
@@ -168,7 +188,7 @@ export async function saveAbout(input: AboutInput, deps?: Deps): Promise<void> {
     _type: 'aboutPage',
     title: input.title,
     content: input.content,
-    ...(input.image ? { image: toSanityImage(input.image) } : {}),
+    ...(input.image ? { image: toSanityImage(input.image, input.title) } : {}),
   })
 }
 
@@ -188,7 +208,7 @@ export async function savePost(input: PostInput, opts: { id?: string; rev?: stri
     visible: input.visible,
     seoTitle: input.seoTitle,
     seoDescription: input.seoDescription,
-    ...(input.coverImage ? { coverImage: toSanityImage(input.coverImage) } : {}),
+    ...(input.coverImage ? { coverImage: toSanityImage(input.coverImage, input.title) } : {}),
   }
   const { id, rev } = await writeDoc(client, 'post', doc, input.coverImage ? [] : ['coverImage'], opts)
   return { id, rev, slug, oldSlug }

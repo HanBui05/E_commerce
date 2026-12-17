@@ -17,7 +17,7 @@ export function fromSanityImage(img: Img): ImageInput | undefined {
 const strip = <T extends object>(items: T[] = []) => items.map((it) => Object.fromEntries(Object.entries(it).filter(([k]) => k !== '_key')) as T)
 
 export const emptyProduct: ProductInput = {
-  name: '', slug: '', sku: '', categoryId: '', price: 0, compareAtPrice: null, description: [], specs: [], colors: [], sizes: [], images: [],
+  name: '', slug: '', sku: '', categoryId: '', price: 0, compareAtPrice: null, description: [], specs: [], colors: [], sizes: [], variants: [], images: [],
   shopeeUrl: '', tiktokUrl: '', visible: false, featured: false, isNew: true, seoTitle: '', seoDescription: '',
 }
 
@@ -34,6 +34,7 @@ export function productFormValues(doc: Record<string, any>): ProductInput {
     specs: strip(doc.specs),
     colors: strip(doc.colors),
     sizes: doc.sizes ?? [],
+    variants: strip(doc.variants),
     images: ((doc.images ?? []) as Img[]).map(fromSanityImage).filter((i): i is ImageInput => Boolean(i)),
     shopeeUrl: doc.shopeeUrl ?? '',
     tiktokUrl: doc.tiktokUrl ?? '',

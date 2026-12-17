@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto'
 import { createServer } from 'node:http'
 import { evaluate, parse } from 'groq-js'
 import sharp from 'sharp'
+import { demoEnv } from './demo-env'
 import { buildDocs, placeholderSvg } from './seed-data'
 
 const PORT = 3999
@@ -142,22 +143,7 @@ async function main() {
     }
   }).listen(PORT, () => console.log(`[mock-sanity] http://localhost:${PORT} · ${dataset.length} documents`))
 
-  const env = {
-    ...process.env,
-    SANITY_PROJECT_ID: 'demo',
-    SANITY_DATASET: 'production',
-    SANITY_READ_TOKEN: 'demo',
-    SANITY_WRITE_TOKEN: 'demo',
-    SANITY_API_HOST: `http://localhost:${PORT}`,
-    NEXT_PUBLIC_SANITY_PROJECT_ID: 'demo',
-    NEXT_PUBLIC_SANITY_DATASET: 'production',
-    NEXT_PUBLIC_SANITY_CDN_URL: `http://localhost:${PORT}`,
-    // Demo login: admin@example.com / demo-admin-123
-    ADMIN_EMAIL: 'admin@example.com',
-    ADMIN_PASSWORD_HASH: '$2b$12$nEDbdHYN10l8A/f8r1IoHePHMz.bJtV7NHPhkrkrZjDB.aWEdttV2',
-    SESSION_SECRET: 'demo-session-secret-not-for-production-use',
-    NEXT_PUBLIC_SITE_URL: 'http://localhost:3000',
-  }
+  const env = { ...process.env, ...demoEnv(PORT) }
   const next = spawn("npx next dev -p 3000", { env, stdio: "inherit", shell: true })
   next.on('exit', (code) => process.exit(code ?? 0))
 }

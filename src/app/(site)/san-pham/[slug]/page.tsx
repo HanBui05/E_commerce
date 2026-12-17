@@ -2,13 +2,13 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowRightIcon, CheckIcon, MessageIcon, PhoneIcon } from '@/components/site/Icons'
-import { Price } from '@/components/site/Price'
 import { ProductCard } from '@/components/site/ProductCard'
 import { RichText } from '@/components/site/RichText'
 import { BuyButtons } from '@/components/site/product/BuyButtons'
 import { Gallery } from '@/components/site/product/Gallery'
 import { MobileBuyBar } from '@/components/site/product/MobileBuyBar'
 import { SizeGuide } from '@/components/site/product/SizeGuide'
+import { VariantPrice, VariantProvider, VariantSku } from '@/components/site/product/VariantContext'
 import { VariantPicker } from '@/components/site/product/VariantPicker'
 import { buyLinks } from '@/lib/buy-links'
 import { imageUrl, ogImageUrl } from '@/lib/image'
@@ -78,7 +78,7 @@ export default async function ProductPage({ params }: PageProps<'/san-pham/[slug
   ]
 
   return (
-    <>
+    <VariantProvider colors={product.colors} sizes={product.sizes} variants={product.variants}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
 
       <div className="mx-auto max-w-[1320px] px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-8 lg:pt-8">
@@ -113,11 +113,7 @@ export default async function ProductPage({ params }: PageProps<'/san-pham/[slug
                     Hàng mới
                   </span>
                 )}
-                {product.sku && (
-                  <span className="ml-auto text-xs font-medium text-ink-3 tabular-nums">
-                    Mã SP: {product.sku}
-                  </span>
-                )}
+                <VariantSku sku={product.sku} />
               </div>
 
               <h1 className="font-display text-2xl font-semibold leading-[1.25] tracking-[-0.015em] text-ink sm:text-[1.85rem]">
@@ -125,7 +121,7 @@ export default async function ProductPage({ params }: PageProps<'/san-pham/[slug
               </h1>
 
               <div className="pt-1">
-                <Price price={product.price} compareAt={product.compareAtPrice} size="lg" showNote />
+                <VariantPrice price={product.price} compareAt={product.compareAtPrice} />
               </div>
             </div>
 
@@ -233,6 +229,6 @@ export default async function ProductPage({ params }: PageProps<'/san-pham/[slug
       </div>
 
       <MobileBuyBar links={links} price={product.price} sku={product.sku} zaloUrl={settings.zaloUrl} hotline={settings.hotline} />
-    </>
+    </VariantProvider>
   )
 }

@@ -51,7 +51,7 @@ Lệnh này chạy một Sanity giả trên cổng 3999 (dữ liệu mẫu nằm
 
 1. Đẩy code lên GitHub, rồi vào https://vercel.com → **Add New → Project** → chọn repo.
 2. **Settings → Environment Variables**: thêm đủ các biến trong `.env.example`.
-   - `ADMIN_PASSWORD_HASH`: trên Vercel dán **giá trị gốc** (dòng thứ hai mà `npm run hash-password` in ra, không có dấu `\`). Dán bản có `\` cũng được, code tự bỏ dấu `\`.
+   - `ADMIN_PASSWORD_HASH`: dán phần sau dấu `=` của dòng mà `npm run hash-password` in ra, **giữ nguyên các dấu `\`**. Code tự bỏ dấu `\`; bản không có `\` có thể bị Next.js làm hỏng.
    - `NEXT_PUBLIC_SITE_URL`: địa chỉ web thật, ví dụ `https://tenmien.vn`.
 3. Deploy. Muốn gắn tên miền riêng thì vào **Settings → Domains**.
 

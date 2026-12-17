@@ -1,6 +1,7 @@
 'use client'
+import { SaveToast } from './SaveToast'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { deleteCategoryAction, reorderAction, saveCategoryAction } from '@/app/admin/(panel)/actions/site'
 import type { ImageInput } from '@/lib/validation'
 import { Field, Toggle, inputCls } from './fields'
@@ -10,6 +11,7 @@ import { useSave } from './useSave'
 export type CategoryRow = { _id?: string; _rev?: string; name: string; slug: string; description: string; visible: boolean; image?: ImageInput; productCount?: number }
 
 export function CategoryManager({ rows }: { rows: CategoryRow[] }) {
+  const addBox = useRef<HTMLDetailsElement>(null)
   const router = useRouter()
   const order = useSave()
   const move = (i: number, d: number) => {
@@ -27,17 +29,22 @@ export function CategoryManager({ rows }: { rows: CategoryRow[] }) {
       {rows.map((r, i) => (
         <CategoryEditor key={r._id} row={r} onMove={(d) => move(i, d)} first={i === 0} last={i === rows.length - 1} />
       ))}
-      <details className="rounded-xl border border-dashed border-border-strong bg-white p-5">
-        <summary className="min-h-10 cursor-pointer text-sm font-semibold text-ink">+ Thêm danh mục mới</summary>
-        <div className="mt-4">
-          <CategoryEditor row={{ name: '', slug: '', description: '', visible: true }} embedded />
+      <details ref={addBox} className="group rounded-xl border-2 border-dashed border-border-strong bg-white transition-colors open:border-solid open:border-border hover:border-accent">
+        <summary className="flex cursor-pointer list-none items-center gap-3 p-5 text-base font-semibold text-ink [&::-webkit-details-marker]:hidden">
+          <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-2xl leading-none text-white transition-transform group-open:rotate-45">+</span>
+          <span className="group-open:hidden">Thêm danh mục mới</span>
+          <span className="hidden text-ink-2 group-open:inline">Đóng</span>
+        </summary>
+        <div className="px-5 pb-5">
+          {/* Closes after a create so the new category shows in the list above and this box is clean. */}
+          <CategoryEditor row={{ name: '', slug: '', description: '', visible: true }} embedded onCreated={() => addBox.current?.removeAttribute('open')} />
         </div>
       </details>
     </div>
   )
 }
 
-function CategoryEditor({ row, onMove, first, last, embedded }: { row: CategoryRow; onMove?: (d: number) => void; first?: boolean; last?: boolean; embedded?: boolean }) {
+function CategoryEditor({ row, onMove, first, last, embedded, onCreated }: { row: CategoryRow; onMove?: (d: number) => void; first?: boolean; last?: boolean; embedded?: boolean; onCreated?: () => void }) {
   const router = useRouter()
   const [v, setV] = useState(row)
   // reorder() changes every document's _rev; pick up the fresh one or the next save reports a conflict.
@@ -52,7 +59,10 @@ function CategoryEditor({ row, onMove, first, last, embedded }: { row: CategoryR
     save.run(
       () => saveCategoryAction({ name: v.name, slug: v.slug, description: v.description, visible: v.visible, image: v.image }, { id: row._id, rev: v._rev }),
       (r) => {
-        if (!row._id) setV({ name: '', slug: '', description: '', visible: true })
+        if (!row._id) {
+          setV({ name: '', slug: '', description: '', visible: true })
+          onCreated?.()
+        }
         else setV((p) => ({ ...p, _rev: r.rev }))
         router.refresh()
       },
@@ -78,7 +88,8 @@ function CategoryEditor({ row, onMove, first, last, embedded }: { row: CategoryR
             {row.productCount} sản phẩm
           </span>
         )}
-        <span role="status" className="ml-auto text-sm font-medium text-ink-2">{save.message || del.message}</span>
+        <span role="status" className="ml-auto text-sm font-medium text-ink-2">{save.pending ? 'Đang lưu…' : del.message}</span>
+        <SaveToast result={save.result} />
         {onMove && (
           <>
             <button type="button" disabled={first} onClick={() => onMove(-1)} aria-label={`Đưa ${row.name} lên`} className="h-10 w-10 rounded-lg border border-border bg-white text-sm hover:border-ink disabled:opacity-30">↑</button>

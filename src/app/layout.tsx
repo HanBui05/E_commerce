@@ -23,7 +23,7 @@ const gaId = process.env.NEXT_PUBLIC_GA_ID
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="vi" className={`${interTight.variable} ${inter.variable} antialiased`}>
+    <html lang="vi" data-scroll-behavior="smooth" className={`${interTight.variable} ${inter.variable} antialiased`}>
       <body className="min-h-dvh bg-canvas font-sans text-ink selection:bg-ink selection:text-white">
         {children}
         {gaId && (

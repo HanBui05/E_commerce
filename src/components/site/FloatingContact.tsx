@@ -30,7 +30,7 @@ export function FloatingContact({ zaloUrl, hotline }: Props) {
           href={`tel:${tel}`}
           aria-label={`Gọi hotline ${hotline}`}
           onClick={() => trackEvent('click_contact', { channel: 'phone' })}
-          className="group flex h-12 items-center gap-2.5 rounded-full bg-ink px-4 text-sm font-semibold text-white shadow-[0_8px_24px_-6px_rgb(18_19_22/0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#26282e]"
+          className="group flex h-12 items-center gap-2.5 rounded-full bg-ink px-4 text-sm font-semibold text-white shadow-[0_8px_24px_-6px_rgb(31_24_19/0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#26282e]"
         >
           <PhoneIcon size={15} />
           <span>Gọi tư vấn</span>

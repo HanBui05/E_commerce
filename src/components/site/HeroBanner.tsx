@@ -57,7 +57,7 @@ export function HeroBanner({ banners, shopName, categories }: Props) {
                 <picture>
                   <source media="(min-width: 768px)" srcSet={imageUrl(b.imageDesktop, { width: 1920, aspect: 1920 / 800 })} />
                   <img
-                    src={imageUrl(b.imageMobile, { width: 900, aspect: 3 / 4 })}
+                    src={imageUrl(b.imageMobile ?? b.imageDesktop, { width: 900, aspect: 3 / 4 })}
                     alt={b.alt}
                     fetchPriority={i === 0 ? 'high' : 'auto'}
                     className="h-full w-full object-cover"
@@ -66,11 +66,15 @@ export function HeroBanner({ banners, shopName, categories }: Props) {
               </div>
             ))
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-[#23201d] via-[#171615] to-[#111214]" />
+            <div className="absolute inset-0 bg-gradient-to-br from-[#4a2e1c] via-[#2a1a10] to-[#160e09]">
+              <div className="absolute -right-24 -top-24 h-[28rem] w-[28rem] rounded-full bg-[#b06a35]/35 blur-3xl" />
+            </div>
           )}
 
-          {/* Readability scrim */}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/45 to-ink/15 md:bg-gradient-to-r md:from-ink/85 md:via-ink/45 md:to-transparent" />
+          {/* Readability scrim, only needed over photos */}
+          {banners.length > 0 && (
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/45 to-ink/15 md:bg-gradient-to-r md:from-ink/85 md:via-ink/45 md:to-transparent" />
+          )}
 
           {/* Content overlay */}
           <div className="relative z-10 flex min-h-[450px] flex-col justify-end p-6 sm:min-h-[480px] sm:p-10 lg:h-[540px] lg:justify-center lg:p-14">

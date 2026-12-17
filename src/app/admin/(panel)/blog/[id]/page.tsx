@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { FreshOnVisit } from '@/components/admin/FreshOnVisit'
 import { notFound } from 'next/navigation'
 import { PostForm } from '@/components/admin/PostForm'
 import { postFormValues } from '@/lib/admin-forms'
@@ -19,10 +19,11 @@ export default async function EditPostPage({ params, searchParams }: PageProps<'
   return (
     <>
       <div className="mb-6">
-        <Link href="/admin/blog" className="text-xs font-medium text-ink-3 hover:text-ink">← Danh sách bài viết</Link>
         <h1 className="mt-1 font-display text-2xl font-semibold tracking-[-0.015em] text-ink">{values.title}</h1>
       </div>
-      <PostForm key={id} id={id} rev={String(doc._rev)} initial={values} products={products} justCreated={sp.moi === '1'} />
+      <FreshOnVisit>
+        <PostForm key={id} id={id} rev={String(doc._rev)} initial={values} products={products} justCreated={sp.moi === '1'} />
+      </FreshOnVisit>
     </>
   )
 }

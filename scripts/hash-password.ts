@@ -11,9 +11,8 @@ rl.question('Nhập mật khẩu admin: ', async (plain) => {
     process.exit(1)
   }
   const hash = await hashPassword(plain)
-  // Next expands bare `$` in .env files, so the line for .env.local must escape it.
-  console.log('\nDán dòng này vào .env.local (và .env.production trên VPS):')
+  // Next expands bare `$` (in .env files, and in process env when a .env file sets the same key);
+  // the escaped form survives everywhere and src/lib/env.ts strips the backslashes.
+  console.log('\nDán dòng này vào .env.local / .env.production. Trên Vercel dán phần sau dấu = (giữ nguyên dấu \\):')
   console.log(`ADMIN_PASSWORD_HASH=${hash.replace(/\$/g, '\\$')}`)
-  console.log('\nTrên Vercel (Settings → Environment Variables) dán giá trị gốc:')
-  console.log(hash)
 })

@@ -122,8 +122,8 @@ export function Header({ settings, categories }: Props) {
       <header
         className={`sticky top-0 z-30 border-b transition-all duration-200 ${
           scrolled
-            ? 'border-border bg-white/95 shadow-[0_4px_20px_-12px_rgb(18_19_22/0.14)] backdrop-blur-md'
-            : 'border-border/80 bg-white/95 backdrop-blur-sm'
+            ? 'border-border bg-canvas/95 shadow-[0_4px_20px_-12px_rgb(31_24_19/0.18)] backdrop-blur-md'
+            : 'border-border/80 bg-canvas/95 backdrop-blur-sm'
         }`}
       >
         <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-[72px] lg:px-8">
@@ -136,13 +136,13 @@ export function Header({ settings, categories }: Props) {
                 className="h-8 w-auto object-contain lg:h-9"
               />
             ) : (
-              <span className="font-display text-lg font-semibold tracking-[-0.015em] text-ink transition-opacity group-hover:opacity-80 lg:text-[1.2rem]">
+              <span className="font-display text-xl font-bold tracking-[-0.02em] text-ink transition-opacity group-hover:opacity-80 lg:text-[1.45rem]">
                 {settings.shopName}
               </span>
             )}
           </Link>
 
-          <nav aria-label="Menu chính" className="hidden items-center gap-7 lg:flex">
+          <nav aria-label="Menu chính" className="hidden items-center gap-8 lg:flex">
             {links.map((l) => {
               const active = pathname === l.href || (l.href !== '/' && l.href !== '/san-pham' && pathname.startsWith(`${l.href}/`))
               return (
@@ -150,8 +150,8 @@ export function Header({ settings, categories }: Props) {
                   key={l.href}
                   href={l.href}
                   data-active={active ? 'true' : undefined}
-                  className={`nav-link-line py-1.5 text-[0.9rem] font-medium transition-colors ${
-                    active ? 'text-ink' : 'text-ink-2 hover:text-ink'
+                  className={`nav-link-line py-1.5 text-[1.0625rem] font-semibold transition-colors ${
+                    active ? 'text-accent' : 'text-ink-2 hover:text-accent'
                   }`}
                 >
                   {l.label}

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
+import { BackButton } from '@/components/BackButton'
 import { Sidebar } from '@/components/admin/Sidebar'
 import { requireAdmin } from '@/lib/auth/require-admin'
 
@@ -22,7 +23,10 @@ async function Shell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-dvh flex-col bg-surface md:flex-row">
       <Sidebar email={email} />
       <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
-        <div className="mx-auto max-w-5xl">{children}</div>
+        <div className="mx-auto max-w-5xl">
+          <BackButton roots={['/admin']} className="mb-5" />
+          {children}
+        </div>
       </main>
     </div>
   )

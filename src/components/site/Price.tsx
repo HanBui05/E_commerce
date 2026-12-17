@@ -1,8 +1,11 @@
 import { discountPercent, formatVnd } from '@/lib/format'
+import { RollingPrice } from './RollingPrice'
 
-type Props = { price: number; compareAt?: number | null; showNote?: boolean; size?: 'sm' | 'lg' }
+/** from: options cost different amounts, so price is the lowest one ("từ 450.000₫"). */
+/** rolling: digits slide to the new value when the price changes (product page). */
+type Props = { price: number; compareAt?: number | null; showNote?: boolean; size?: 'sm' | 'lg'; from?: boolean; rolling?: boolean }
 
-export function Price({ price, compareAt, showNote, size = 'sm' }: Props) {
+export function Price({ price, compareAt, showNote, size = 'sm', from, rolling }: Props) {
   const pct = discountPercent(price, compareAt)
   return (
     <div className="flex flex-col gap-1.5">
@@ -14,7 +17,8 @@ export function Price({ price, compareAt, showNote, size = 'sm' }: Props) {
               : 'text-[0.95rem] font-semibold text-ink'
           }
         >
-          {formatVnd(price)}
+          {from && <span className="mr-1 text-xs font-normal text-ink-3">từ</span>}
+          {rolling ? <RollingPrice value={price} /> : formatVnd(price)}
         </span>
         {pct !== null && compareAt != null && (
           <>

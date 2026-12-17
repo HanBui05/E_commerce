@@ -164,9 +164,12 @@ export async function saveBannerImages(images: ImageInput[], deps?: Deps): Promi
   await tx.commit()
 }
 
-/** Writes sortOrder = position in `ids`, all in one transaction. */
-export async function reorder(_type: 'category' | 'banner', ids: string[], deps?: Deps): Promise<void> {
-  const tx = db(deps).transaction()
+/** Writes sortOrder = position in `ids`, all in one transaction. Every id must be a category. */
+export async function reorderCategories(ids: string[], deps?: Deps): Promise<void> {
+  const client = db(deps)
+  const n = await client.fetch<number>('count(*[_type == "category" && _id in $ids])', { ids })
+  if (n !== new Set(ids).size || n !== ids.length) throw new ValidationError('Danh sách đã thay đổi. Hãy tải lại trang rồi sắp xếp lại.')
+  const tx = client.transaction()
   ids.forEach((id, i) => tx.patch(id, (p) => p.set({ sortOrder: i })))
   await tx.commit()
 }

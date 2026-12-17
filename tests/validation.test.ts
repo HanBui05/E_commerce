@@ -70,6 +70,16 @@ describe('productInput', () => {
   it('tên không được rỗng', () => {
     expect(productInput.safeParse({ ...validProduct, name: '   ' }).success).toBe(false)
   })
+  it('thông số và mô tả không bắt buộc', () => {
+    expect(productInput.safeParse({ ...validProduct, specs: [], description: [] }).success).toBe(true)
+  })
+  it('thông số gợi ý chưa điền giá trị thì bỏ qua khi lưu', () => {
+    const r = productInput.parse({ ...validProduct, specs: [{ label: 'Chất liệu', value: ' ' }, { label: 'Bản dây', value: '3.5 cm' }, { label: '', value: '' }] })
+    expect(r.specs).toEqual([{ label: 'Bản dây', value: '3.5 cm' }])
+  })
+  it('có giá trị mà thiếu tên thông số thì báo lỗi', () => {
+    expect(firstMessage(productInput.safeParse({ ...validProduct, specs: [{ label: '', value: 'Da bò' }] }))).toBe('Tên thông số không được để trống')
+  })
   it('hotspot nằm trong khoảng 0–1', () => {
     expect(productInput.safeParse({ ...validProduct, images: [{ ...image, hotspot: { x: 1.2, y: 0 } }] }).success).toBe(false)
   })

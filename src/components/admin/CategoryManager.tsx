@@ -2,7 +2,7 @@
 import { SaveToast } from './SaveToast'
 import { useRouter } from 'next/navigation'
 import { useRef, useState } from 'react'
-import { deleteCategoryAction, reorderAction, saveCategoryAction } from '@/app/admin/(panel)/actions/site'
+import { deleteCategoryAction, reorderCategoriesAction, saveCategoryAction } from '@/app/admin/(panel)/actions/site'
 import type { ImageInput } from '@/lib/validation'
 import { Field, Toggle, inputCls } from './fields'
 import { ImageManager } from './ImageManager'
@@ -17,7 +17,7 @@ export function CategoryManager({ rows }: { rows: CategoryRow[] }) {
   const move = (i: number, d: number) => {
     const ids = rows.map((r) => r._id!)
     ;[ids[i], ids[i + d]] = [ids[i + d], ids[i]]
-    order.run(() => reorderAction('category', ids), () => router.refresh())
+    order.run(() => reorderCategoriesAction(ids), () => router.refresh())
   }
   return (
     <div className="flex flex-col gap-4">
@@ -47,7 +47,7 @@ export function CategoryManager({ rows }: { rows: CategoryRow[] }) {
 function CategoryEditor({ row, onMove, first, last, embedded, onCreated }: { row: CategoryRow; onMove?: (d: number) => void; first?: boolean; last?: boolean; embedded?: boolean; onCreated?: () => void }) {
   const router = useRouter()
   const [v, setV] = useState(row)
-  // reorder() changes every document's _rev; pick up the fresh one or the next save reports a conflict.
+  // reorderCategories() changes every document's _rev; pick up the fresh one or the next save reports a conflict.
   const [seenRev, setSeenRev] = useState(row._rev)
   if (row._rev !== seenRev) {
     setSeenRev(row._rev)

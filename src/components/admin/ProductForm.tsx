@@ -105,17 +105,18 @@ export function ProductForm({ id, rev: initialRev, initial, categories, justCrea
         <VariantTable colors={v.colors} sizes={v.sizes} value={v.variants ?? []} onChange={(x) => set('variants', x)} basePrice={v.price} productSku={v.sku} />
       </Section>
 
-      <Section title="Thông số" help={'Hiện thành bảng ở trang sản phẩm. Ví dụ:\nChất liệu – Da bò thật nguyên tấm\nBản dây – 3.5 cm\nKhóa – Thép không gỉ'}>
+      <Section optional title="Thông số" help={'Hiện thành bảng ở trang sản phẩm.\nĐiền giá trị cho dòng nào cần, dòng để trống sẽ không hiện. Đổi tên hoặc thêm dòng tùy ý.'}>
         <PairList
           items={v.specs.map((s) => [s.label, s.value])}
           labels={['Tên thông số', 'Giá trị']}
+          valueHint={(label) => SPEC_EXAMPLES[label] ?? 'Giá trị'}
           onChange={(rows) => set('specs', rows.map(([label, value]) => ({ label, value })))}
           addLabel="+ Thêm thông số"
         />
         {errPrefix('specs') && <p role="alert" className="text-sm font-medium text-danger">{errPrefix('specs')}</p>}
       </Section>
 
-      <Section title="Mô tả" help={'Viết giới thiệu, công dụng, chất liệu, cách dùng.\nDùng H2/H3 cho tiêu đề nhỏ, bấm "+ Ảnh" để chèn ảnh minh họa (ví dụ ảnh cận mặt khóa, ảnh đo size).'}>
+      <Section optional title="Mô tả" help={'Viết giới thiệu, công dụng, chất liệu, cách dùng.\nDùng H2/H3 cho tiêu đề nhỏ, bấm "+ Ảnh" để chèn ảnh minh họa (ví dụ ảnh cận mặt khóa, ảnh đo size).'}>
         <RichTextEditor label="Mô tả sản phẩm" allowImages value={v.description} onChange={(b) => set('description', b)} />
       </Section>
 
@@ -170,13 +171,19 @@ export function ProductForm({ id, rev: initialRev, initial, categories, justCrea
   )
 }
 
-function PairList({ items, labels, onChange, addLabel }: { items: [string, string][]; labels: [string, string]; onChange: (rows: [string, string][]) => void; addLabel: string }) {
+const SPEC_EXAMPLES: Record<string, string> = {
+  'Chất liệu': 'VD: Da bò thật nguyên tấm',
+  'Kích thước': 'VD: Bản 3.5 cm · hoặc 11 × 9.5 cm',
+  'Bảo hành': 'VD: 12 tháng',
+}
+
+function PairList({ items, labels, onChange, addLabel, valueHint }: { items: [string, string][]; labels: [string, string]; onChange: (rows: [string, string][]) => void; addLabel: string; valueHint?: (label: string) => string }) {
   return (
     <div className="flex flex-col gap-2.5">
       {items.map(([a, b], i) => (
         <div key={i} className="flex flex-wrap gap-2">
           <input aria-label={`${labels[0]} ${i + 1}`} placeholder={labels[0]} value={a} onChange={(e) => onChange(items.map((r, j) => (j === i ? [e.target.value, r[1]] : r)))} className={`${inputCls} !w-48`} />
-          <input aria-label={`${labels[1]} ${i + 1}`} placeholder={labels[1]} value={b} onChange={(e) => onChange(items.map((r, j) => (j === i ? [r[0], e.target.value] : r)))} className={`${inputCls} min-w-48 flex-1`} />
+          <input aria-label={`${labels[1]} ${i + 1}`} placeholder={valueHint?.(a) ?? labels[1]} value={b} onChange={(e) => onChange(items.map((r, j) => (j === i ? [r[0], e.target.value] : r)))} className={`${inputCls} min-w-48 flex-1`} />
           <button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} className="h-11 rounded-md px-2.5 text-xs font-semibold text-danger hover:bg-danger-soft">Xóa</button>
         </div>
       ))}

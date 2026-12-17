@@ -4,7 +4,7 @@ import { fieldErrors } from '@/lib/admin-forms'
 import { requireAdmin } from '@/lib/auth/require-admin'
 import { actionError } from '@/lib/errors'
 import { revalidateTags } from '@/lib/revalidate'
-import { deleteCategory, reorder, saveAbout, saveBannerImages, saveCategory, saveSettings } from '@/lib/sanity/mutations'
+import { deleteCategory, reorderCategories, saveAbout, saveBannerImages, saveCategory, saveSettings } from '@/lib/sanity/mutations'
 import { aboutInput, bannerImagesInput, categoryInput, settingsInput } from '@/lib/validation'
 
 export type FormResult = { ok: true; id?: string; rev?: string } | { ok: false; error: string; fieldErrors?: Record<string, string> }
@@ -48,12 +48,12 @@ export async function saveBannersAction(raw: unknown): Promise<FormResult> {
   }
 }
 
-export async function reorderAction(type: 'category' | 'banner', ids: string[]): Promise<FormResult> {
+export async function reorderCategoriesAction(ids: string[]): Promise<FormResult> {
   await requireAdmin()
   if (!Array.isArray(ids) || ids.some((i) => typeof i !== 'string')) return { ok: false, error: 'Có lỗi khi gửi. Hãy tải lại trang rồi thử lại.' }
   try {
-    await reorder(type, ids)
-    revalidateTags(type === 'banner' ? 'banners' : 'categories')
+    await reorderCategories(ids)
+    revalidateTags('categories')
     return { ok: true }
   } catch (e) {
     return actionError(e)

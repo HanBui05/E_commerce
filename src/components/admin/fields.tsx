@@ -19,12 +19,13 @@ export const inputCls =
 export const textareaCls =
   'w-full rounded-lg border border-border-strong bg-white p-3.5 text-sm text-ink placeholder:text-ink-3 transition-colors focus:border-ink focus:outline-none aria-[invalid=true]:border-danger'
 
-export function Section({ title, help, children }: { title: string; help?: string; children: React.ReactNode }) {
+export function Section({ title, help, optional, children }: { title: string; help?: string; optional?: boolean; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-4 rounded-xl border border-border bg-white p-5 sm:p-6">
       <h2 className="flex items-center gap-2 border-b border-border pb-3 font-display text-base font-semibold text-ink">
         {title}
         {help && <HelpTip text={help} />}
+        {optional && <span className="ml-auto rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-ink-3">Không bắt buộc</span>}
       </h2>
       {children}
     </section>

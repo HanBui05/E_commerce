@@ -33,7 +33,11 @@ export const productInput = z
     price: money,
     compareAtPrice: money.nullable().optional(),
     description: richText,
-    specs: z.array(z.object({ label: required('Tên thông số', 80), value: required('Giá trị', 200) })).max(30),
+    // Suggested spec rows the admin left without a value are not saved.
+    specs: z.preprocess(
+      (rows) => (Array.isArray(rows) ? rows.filter((r) => String(r?.value ?? '').trim() !== '') : rows),
+      z.array(z.object({ label: required('Tên thông số', 80), value: required('Giá trị', 200) })).max(30),
+    ),
     colors: z
       .array(
         z.object({

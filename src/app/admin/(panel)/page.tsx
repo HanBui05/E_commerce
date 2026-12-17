@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ProductTable } from '@/components/admin/ProductTable'
+import { requireAdmin } from '@/lib/auth/require-admin'
 import { productStats } from '@/lib/admin-stats'
 import { normalizeSearch } from '@/lib/format'
 import { getAdminProducts } from '@/lib/sanity/admin-queries'
@@ -10,6 +11,7 @@ export const instant = false
 export const metadata = { title: 'Sản phẩm' }
 
 export default async function AdminProductsPage({ searchParams }: PageProps<'/admin'>) {
+  await requireAdmin()
   const sp = await searchParams
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? ''
   const q = one(sp.q)

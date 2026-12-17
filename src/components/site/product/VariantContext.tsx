@@ -15,7 +15,7 @@ type Ctx = {
 }
 const VariantCtx = createContext<Ctx>({ pickColor: () => {}, pickSize: () => {}, isAvailable: () => true })
 
-export const findVariant = (variants: Variant[] | null | undefined, color?: string, size?: string) =>
+const findVariant = (variants: Variant[] | null | undefined, color?: string, size?: string) =>
   variants?.find((v) => v.color === (color ?? '') && v.size === (size ?? ''))
 
 /** Shares the chosen color and size between the picker, the gallery and the prices on the product page. */

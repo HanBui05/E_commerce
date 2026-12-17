@@ -8,7 +8,7 @@ import { Field, Toggle, inputCls } from './fields'
 import { ImageManager } from './ImageManager'
 import { useSave } from './useSave'
 
-export type CategoryRow = { _id?: string; _rev?: string; name: string; slug: string; description: string; visible: boolean; image?: ImageInput; productCount?: number }
+type CategoryRow = { _id?: string; _rev?: string; name: string; slug: string; description: string; visible: boolean; image?: ImageInput; productCount?: number }
 
 export function CategoryManager({ rows }: { rows: CategoryRow[] }) {
   const addBox = useRef<HTMLDetailsElement>(null)

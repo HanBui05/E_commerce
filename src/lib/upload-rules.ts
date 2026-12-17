@@ -1,5 +1,7 @@
 export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024
-export const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+/** What the browser may send after shrinking: Vercel refuses request bodies over 4.5MB. */
+export const MAX_SEND_BYTES = 4 * 1024 * 1024
+const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
 export function checkUpload(file: { type: string; size: number }): { ok: true } | { ok: false; error: string } {
   if (!ACCEPTED_TYPES.includes(file.type)) return { ok: false, error: 'Chỉ nhận ảnh JPG, PNG hoặc WebP. Ảnh iPhone (HEIC) hãy chuyển sang JPG trước.' }

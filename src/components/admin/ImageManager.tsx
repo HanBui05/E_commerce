@@ -4,7 +4,8 @@ import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordi
 import { CSS } from '@dnd-kit/utilities'
 import { useId, useState } from 'react'
 import { imageUrl } from '@/lib/image'
-import { checkUpload, isLowResolution } from '@/lib/upload-rules'
+import { shrinkImage } from '@/lib/shrink-image'
+import { MAX_SEND_BYTES, checkUpload, isLowResolution } from '@/lib/upload-rules'
 import type { ImageInput } from '@/lib/validation'
 import { HotspotPicker } from './HotspotPicker'
 
@@ -14,8 +15,10 @@ type Props = { value: ImageInput[]; onChange: (v: ImageInput[]) => void; multipl
 export async function uploadImage(file: File): Promise<{ assetRef: string; width: number; height: number }> {
   const check = checkUpload(file)
   if (!check.ok) throw new Error(check.error)
+  const small = await shrinkImage(file)
+  if (small.size > MAX_SEND_BYTES) throw new Error('Ảnh vẫn quá nặng sau khi thu nhỏ. Hãy chọn ảnh khác.')
   const body = new FormData()
-  body.append('file', file)
+  body.append('file', small)
   const res = await fetch('/api/admin/upload', { method: 'POST', body })
   const json = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(json.error ?? 'Upload thất bại.')

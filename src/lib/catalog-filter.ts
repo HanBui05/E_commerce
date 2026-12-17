@@ -2,7 +2,7 @@ import type { Color, ProductCard } from './sanity/types'
 import { stripDiacritics } from './format'
 
 /** Shoppers think "nâu", not "Nâu bò #6B4426": every color is filed under one or more families. */
-export const COLOR_FAMILIES = [
+const COLOR_FAMILIES = [
   { value: 'den', label: 'Đen', hex: '#1E1A17', words: ['den', 'black'] },
   { value: 'nau', label: 'Nâu', hex: '#6B4426', words: ['nau', 'cafe', 'socola', 'chocolate', 'brown', 'cognac', 'tan'] },
   { value: 'xam', label: 'Xám', hex: '#7A7570', words: ['xam', 'ghi', 'grey', 'gray'] },
@@ -13,7 +13,7 @@ export const COLOR_FAMILIES = [
 ] as const
 
 /** Price buckets for this shop's range (most items 200k–1tr). */
-export const PRICE_BUCKETS = [
+const PRICE_BUCKETS = [
   { value: 'duoi-300', label: 'Dưới 300.000₫', max: 299_999 },
   { value: '300-500', label: '300.000₫ – 500.000₫', min: 300_000, max: 500_000 },
   { value: '500-700', label: '500.000₫ – 700.000₫', min: 500_001, max: 700_000 },

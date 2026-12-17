@@ -1,3 +1,4 @@
+import { stripDiacritics } from './format'
 /** One sellable combination, like a Shopee "phân loại". color/size are '' when the product has none. price empty = product price. */
 export type Variant = { color: string; size: string; sku: string; price?: number; available: boolean }
 
@@ -18,7 +19,7 @@ export function syncVariants(colors: string[], sizes: string[], existing: Varian
 
 // "Nâu bò" -> "NAUBO"
 const code = (s: string) =>
-  s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'D').replace(/[^a-z0-9]/gi, '').toUpperCase()
+  stripDiacritics(s).replace(/[^a-z0-9]/gi, '').toUpperCase()
 
 /** SP-TL-01 + Nâu bò + 105 cm -> SP-TL-01-NAUBO-105 */
 export function variantSku(productSku: string, color: string, size: string) {

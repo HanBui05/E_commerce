@@ -58,11 +58,9 @@ const SITEMAP = `{
   "categories": *[_type == "category" && visible == true]{ "slug": slug.current, _updatedAt }
 }`
 
+// Color, price and size filters run in memory on this list (lib/catalog-filter), since they read variants.
 export type ProductFilter = {
   category?: string
-  minPrice?: number
-  maxPrice?: number
-  color?: string
   sort?: 'featured' | 'newest' | 'price-asc' | 'price-desc'
 }
 
@@ -79,18 +77,6 @@ export function buildProductListQuery(f: ProductFilter): { query: string; params
   if (f.category) {
     conditions.push('category->slug.current == $category')
     params.category = f.category
-  }
-  if (f.minPrice != null) {
-    conditions.push('price >= $minPrice')
-    params.minPrice = f.minPrice
-  }
-  if (f.maxPrice != null) {
-    conditions.push('price <= $maxPrice')
-    params.maxPrice = f.maxPrice
-  }
-  if (f.color) {
-    conditions.push('$color in colors[].hex')
-    params.color = f.color
   }
   const query = `*[${conditions.join(' && ')}] | order(${ORDER[f.sort ?? 'featured']})${CARD}`
   return { query, params }

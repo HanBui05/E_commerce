@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useOptimistic, useState, useTransition } from 'react'
 import { deletePostAction, togglePostAction } from '@/app/admin/(panel)/actions/posts'
 
-export type PostRow = { _id: string; title: string; slug: string; visible: boolean; publishedAt?: string; hasCover: boolean }
+type PostRow = { _id: string; title: string; slug: string; visible: boolean; publishedAt?: string; hasCover: boolean }
 
 export function PostTable({ rows }: { rows: PostRow[] }) {
   const [message, setMessage] = useState<string>()

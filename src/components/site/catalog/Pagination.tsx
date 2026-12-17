@@ -3,7 +3,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from '../Icons'
 
 type Props = { page: number; totalPages: number; basePath: string; params: Record<string, string | undefined> }
 
-export function pageHref(basePath: string, params: Record<string, string | undefined>, page: number) {
+function pageHref(basePath: string, params: Record<string, string | undefined>, page: number) {
   const q = new URLSearchParams()
   for (const [k, v] of Object.entries(params)) if (v) q.set(k, v)
   if (page > 1) q.set('trang', String(page))

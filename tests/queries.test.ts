@@ -11,25 +11,20 @@ import {
 import type { ProductCard } from '@/lib/sanity/types'
 
 describe('buildProductListQuery', () => {
-  it('ghép bộ lọc qua params, không nối chuỗi giá trị', () => {
-    const { query, params } = buildProductListQuery({ category: 'that-lung', minPrice: 500000, color: '#1E1A17', sort: 'price-asc' })
+  it('ghép danh mục qua params, không nối chuỗi giá trị', () => {
+    const { query, params } = buildProductListQuery({ category: 'that-lung', sort: 'price-asc' })
     expect(query).toContain('visible == true')
     expect(query).toContain('category->slug.current == $category')
-    expect(query).toContain('price >= $minPrice')
-    expect(query).toContain('$color in colors[].hex')
     expect(query).toMatch(/order\(price asc\)/)
     expect(query).not.toContain('that-lung')
-    expect(params).toEqual({ category: 'that-lung', minPrice: 500000, color: '#1E1A17' })
+    expect(params).toEqual({ category: 'that-lung' })
   })
   it('mặc định sắp theo nổi bật', () => {
     expect(buildProductListQuery({}).query).toMatch(/order\(featured desc, sortOrder asc, _createdAt desc\)/)
     expect(buildProductListQuery({}).params).toEqual({})
   })
-  it('có maxPrice', () => {
-    const { query, params } = buildProductListQuery({ maxPrice: 1000000, sort: 'newest' })
-    expect(query).toContain('price <= $maxPrice')
-    expect(query).toMatch(/order\(_createdAt desc\)/)
-    expect(params).toEqual({ maxPrice: 1000000 })
+  it('sắp theo hàng mới', () => {
+    expect(buildProductListQuery({ sort: 'newest' }).query).toMatch(/order\(_createdAt desc\)/)
   })
 })
 

@@ -92,9 +92,14 @@ describe('danh mục, banner, thông tin', async () => {
     await m.deleteCategory('cat-1', { client })
     expect(calls).toContainEqual({ op: 'delete', id: 'cat-1' })
   })
+  it('chỉ sắp xếp được danh mục', async () => {
+    const { client, calls } = fakeClient({ fetch: () => 1 })
+    await expect(m.reorderCategories(['b', 'a'], { client })).rejects.toThrow('Danh sách đã thay đổi')
+    expect(calls).toEqual([])
+  })
   it('reorder ghi sortOrder theo thứ tự trong một transaction', async () => {
-    const { client, calls } = fakeClient()
-    await m.reorder('banner', ['b', 'a'], { client })
+    const { client, calls } = fakeClient({ fetch: () => 2 })
+    await m.reorderCategories(['b', 'a'], { client })
     expect(calls).toEqual([
       { op: 'tx.set', id: 'b', args: { sortOrder: 0 } },
       { op: 'tx.set', id: 'a', args: { sortOrder: 1 } },

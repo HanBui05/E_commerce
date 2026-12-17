@@ -6,7 +6,8 @@ export const SESSION_MAX_AGE = 7 * 24 * 60 * 60 // seconds
 function secret() {
   const s = process.env.SESSION_SECRET
   if (!s || s.length < 32) throw new Error('SESSION_SECRET phải dài ít nhất 32 ký tự')
-  return new TextEncoder().encode(s)
+  // Mixing in the password hash means changing the admin password signs every old session out.
+  return new TextEncoder().encode(`${s}:${process.env.ADMIN_PASSWORD_HASH ?? ''}`)
 }
 
 export async function createSessionToken(email: string, now = new Date()): Promise<string> {

@@ -20,6 +20,13 @@ describe('phiên đăng nhập', () => {
     expect(await verifySessionToken(t.slice(0, -2) + 'xx')).toBeNull()
   })
   it('chuỗi rác', async () => expect(await verifySessionToken('abc')).toBeNull())
+  it('đổi mật khẩu admin thì mọi phiên cũ hết hiệu lực', async () => {
+    process.env.ADMIN_PASSWORD_HASH = 'hash-cu'
+    const t = await createSessionToken('a@b.vn')
+    expect(await verifySessionToken(t)).toEqual({ email: 'a@b.vn' })
+    process.env.ADMIN_PASSWORD_HASH = 'hash-moi'
+    expect(await verifySessionToken(t)).toBeNull()
+  })
 })
 
 describe('giới hạn đăng nhập', () => {

@@ -14,10 +14,17 @@ export function fromSanityImage(img: Img): ImageInput | undefined {
   }
 }
 
-const strip = <T extends object>(items: T[] = []) => items.map((it) => Object.fromEntries(Object.entries(it).filter(([k]) => k !== '_key')) as T)
+const strip = <T extends object>(items?: T[] | null) => (items ?? []).map((it) => Object.fromEntries(Object.entries(it).filter(([k]) => k !== '_key')) as T)
+
+/** Spec names offered on every product; rows left without a value are dropped on save. */
+export const SPEC_PRESETS: ProductInput['specs'] = [
+  { label: 'Chất liệu', value: '' },
+  { label: 'Kích thước', value: '' },
+  { label: 'Bảo hành', value: '' },
+]
 
 export const emptyProduct: ProductInput = {
-  name: '', slug: '', sku: '', categoryId: '', price: 0, compareAtPrice: null, description: [], specs: [], colors: [], sizes: [], variants: [], images: [],
+  name: '', slug: '', sku: '', categoryId: '', price: 0, compareAtPrice: null, description: [], specs: SPEC_PRESETS, colors: [], sizes: [], variants: [], images: [],
   shopeeUrl: '', tiktokUrl: '', visible: false, featured: false, isNew: true, seoTitle: '', seoDescription: '',
 }
 
@@ -31,7 +38,7 @@ export function productFormValues(doc: Record<string, any>): ProductInput {
     price: doc.price ?? 0,
     compareAtPrice: doc.compareAtPrice ?? null,
     description: (doc.description ?? []) as PortableTextBlock[],
-    specs: strip(doc.specs),
+    specs: doc.specs?.length ? strip(doc.specs) : SPEC_PRESETS,
     colors: strip(doc.colors),
     sizes: doc.sizes ?? [],
     variants: strip(doc.variants),
